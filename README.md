@@ -1,5 +1,7 @@
 # Awesome Post-Quantum Support
 
+**PRE-RELEASE: This content is still undergoing validation and may be incorrect.**
+
 A community-maintained, source-linked catalog of **post-quantum cryptography
 in open-source software**: which projects and versions implement which
 algorithms, and where those implementations can actually be used.
