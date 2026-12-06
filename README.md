@@ -19,6 +19,8 @@ integrations and released support from prototypes.
 [Coverage gaps](#coverage-gaps) |
 [Contribution guide](#contributing)
 
+**[Browse the searchable catalog on GitHub Pages](https://alpha-omega-security.github.io/awesome-post-quantum-support/)** — filter by collection or language, then open a record for its evidence.
+
 ## Reading the tables
 
 **First supporting release** identifies the earliest known stable release for
@@ -217,6 +219,13 @@ Contributions with versioned upstream evidence are especially welcome:
 sources, new projects, and release updates are welcome. No generated data,
 special tooling, or build step is required. If you have evidence but are unsure
 how to classify it, open an issue.
+
+GitHub Pages builds its searchable catalog directly from this README when
+changes reach `main`. Edit the Markdown tables, not a separate website dataset.
+To preview a site change locally with Python 3.10+, install
+`python -m pip install -r web/requirements.txt` in a virtual environment, then
+run `python web/build.py` and open `dist/index.html`. The generated `dist/`
+is not committed. The deployment workflow uses **Settings → Pages → GitHub Actions**.
 
 ### Evidence checklist
 
