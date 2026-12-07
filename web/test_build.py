@@ -1,6 +1,6 @@
 import unittest
 
-from build import build_page
+from build import build_catalog, build_page
 
 
 def catalog(row):
@@ -88,10 +88,27 @@ class SiteBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing project table.*Protocol integrations"):
             build_page(catalog(ROW).replace("## Protocol integrations", "## Renamed section"))
 
+    def test_exports_the_same_release_records_as_the_page(self):
+        page, snapshot = build_catalog(catalog(ROW))
+        self.assertEqual(snapshot["schema_version"], 1)
+        self.assertEqual(snapshot["reviewed_on"], "2025-10-09")
+        self.assertEqual(snapshot["notice"], "PRE-RELEASE: Verify upstream.")
+        self.assertEqual(len(snapshot["records"]), page.count('class="record"'))
+        self.assertEqual([row["collection"] for row in snapshot["records"]],
+                         [column["id"] for column in snapshot["collections"]])
+        record = snapshot["records"][0]
+        self.assertEqual(record["project"], "Fixture")
+        self.assertEqual(record["languages"], ["C#", "F#"])
+        self.assertEqual(record["first_supporting_release"], "Unknown")
+        self.assertEqual(record["details"], {"Coverage": "A|B only"})
+        self.assertEqual(record["checked_on"], "2025-09-08")
+        self.assertEqual(record["sources"][0]["label"], "Notes")
+        self.assertTrue(record["sources"][0]["url"].endswith("/blob/main/notes.md"))
+
     def test_scoped_evidence_is_not_a_project_wide_or_inherited_badge(self):
         source = catalog(ROW).replace("[Notes](notes.md)", "[Release](handshake.md)", 1)
         source += SECURITY
-        result = build_page(source)
+        result, snapshot = build_catalog(source)
         records, register = result.split('<details class="guide" id="security-evidence">')
         self.assertEqual(records.count('class="record"'), 4)
         self.assertEqual(records.count("Tunnel handshake only"), 1)
@@ -100,6 +117,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("Tunnel handshake only", register)
         self.assertIn("<option>Protocol-design review</option>", records)
         self.assertNotIn('data-section="security-evidence"', result)
+        scoped = [entry for row in snapshot["records"] for entry in row["security_evidence"]]
+        self.assertEqual([entry["scope"] for entry in scoped], ["Tunnel handshake only"])
+        self.assertEqual(scoped[0]["sources"], [{"label": "Statement", "url": "https://example.org/review"}])
+        self.assertEqual(snapshot["project_security_history"][0]["scope"], "Older parser only")
 
     def test_rejects_missing_and_ambiguous_evidence_targets(self):
         for target, count in (("handshake.md", 0), ("notes.md", 4)):
