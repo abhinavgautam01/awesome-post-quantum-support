@@ -1,0 +1,79 @@
+{
+  "checked": "2026-12-07",
+  "platform": "linux/arm64",
+  "peer_image": "python@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e",
+  "server": "OpenSSL 3.5.9 29 Sep 2026",
+  "server_groups": "X25519MLKEM768:X25519",
+  "clients": [
+    {
+      "image": "registry.access.redhat.com/ubi9/ubi-minimal@sha256:907b68736aa798b2d38255b7aa070b2a70acb90803864a40f05d0ec47556ddd0",
+      "distribution": "Red Hat Enterprise Linux 9.7 (Plow)",
+      "package": "curl-minimal-7.76.1-35.el9_7.3.aarch64",
+      "version": "curl 7.76.1 (aarch64-redhat-linux-gnu) libcurl/7.76.1 OpenSSL/3.5.1 zlib/1.2.11 nghttp2/1.43.0",
+      "openssl_rpm": "openssl-libs-3.5.1-7.el9_7.aarch64",
+      "policy_rpm": "crypto-policies-20250905-1.git377cc42.el9_7.noarch",
+      "active_policy": "DEFAULT",
+      "policy_groups": "Groups = *X25519:secp256r1:X448:secp521r1:secp384r1:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192",
+      "stock": "x25519",
+      "unrelated_ca_curl_exit": "60",
+      "X25519": "x25519",
+      "X25519MLKEM768": "X25519MLKEM768"
+    },
+    {
+      "image": "registry.access.redhat.com/ubi10/ubi-minimal@sha256:5af8e51abe2a81b4247f05219284a627d37fb9ccf1055b90528a246fac11bc4d",
+      "distribution": "Red Hat Enterprise Linux 10.1 (Coughlan)",
+      "package": "curl-8.12.1-2.el10_1.2.aarch64",
+      "version": "curl 8.12.1 (aarch64-redhat-linux-gnu) libcurl/8.12.1 OpenSSL/3.5.1 zlib/1.3.1.zlib-ng libidn2/2.3.7 nghttp2/1.64.0",
+      "openssl_rpm": "openssl-libs-3.5.1-7.el10_1.aarch64",
+      "policy_rpm": "crypto-policies-20250905-2.gitc7eb7b2.el10_1.1.noarch",
+      "active_policy": "DEFAULT",
+      "policy_groups": "Groups = *?X25519MLKEM768:?x25519_mlkem768:?SecP256r1MLKEM768:?p256_mlkem768:?SecP384r1MLKEM1024:?p384_mlkem1024/*X25519:secp256r1:X448:secp521r1:secp384r1:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192",
+      "stock": "X25519MLKEM768",
+      "unrelated_ca_curl_exit": "60",
+      "X25519": "x25519",
+      "X25519MLKEM768": "X25519MLKEM768"
+    },
+    {
+      "image": "registry.access.redhat.com/ubi9/ubi-minimal@sha256:8f9823218c47955ba8bb32eb9840a3c0ee5c95a026f301cc96d041afa9fec411",
+      "distribution": "Red Hat Enterprise Linux 9.9 (Plow)",
+      "package": "curl-minimal-7.76.1-44.el9_9.1.aarch64",
+      "version": "curl 7.76.1 (aarch64-koji-linux-gnu) libcurl/7.76.1 OpenSSL/3.5.9 zlib/1.2.11 nghttp2/1.43.0",
+      "openssl_rpm": "openssl-libs-3.5.9-1.el9_9.aarch64",
+      "policy_rpm": "crypto-policies-20260714-1.git65b74f7.el9.noarch",
+      "active_policy": "DEFAULT",
+      "policy_groups": "Groups = *X25519:secp256r1:X448:secp521r1:secp384r1:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192",
+      "stock": "x25519",
+      "unrelated_ca_curl_exit": "60",
+      "X25519": "x25519",
+      "X25519MLKEM768": "X25519MLKEM768"
+    },
+    {
+      "image": "registry.access.redhat.com/ubi10/ubi-minimal@sha256:aebb7daff686a9f738ef94f0727a933de3280ecece334b0c235bbeffe8824332",
+      "distribution": "Red Hat Enterprise Linux 10.3 (Coughlan)",
+      "package": "curl-8.12.1-9.el10_3.aarch64",
+      "version": "curl 8.12.1 (aarch64-koji-linux-gnu) libcurl/8.12.1 OpenSSL/3.5.9 zlib/1.3.1.zlib-ng libidn2/2.3.7 nghttp2/1.68.0",
+      "openssl_rpm": "openssl-libs-3.5.9-1.el10_3.aarch64",
+      "policy_rpm": "crypto-policies-20260811-1.git4dcd294.el10.noarch",
+      "active_policy": "DEFAULT",
+      "policy_groups": "Groups = *?X25519MLKEM768:?x25519_mlkem768:?SecP256r1MLKEM768:?p256_mlkem768:?SecP384r1MLKEM1024:?p384_mlkem1024/*?X25519:?secp256r1:?X448:?secp521r1:?secp384r1:?ffdhe2048:?ffdhe3072:?ffdhe4096:?ffdhe6144:?ffdhe8192",
+      "stock": "X25519MLKEM768",
+      "unrelated_ca_curl_exit": "60",
+      "X25519": "x25519",
+      "X25519MLKEM768": "X25519MLKEM768"
+    },
+    {
+      "image": "registry.fedoraproject.org/fedora-minimal@sha256:6dc49d616a535e0b9f814daa63ce94f2cb7879c797bf6857f2a87189be64057c",
+      "distribution": "Fedora Linux 45 (Container Image)",
+      "package": "curl-8.21.0-9.fc45.aarch64",
+      "version": "curl 8.21.0 (aarch64-redhat-linux-gnu) libcurl/8.21.0 OpenSSL/4.0.3 zlib/1.3.1.zlib-ng brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.23.1 libssh/0.12.2/openssl/zlib nghttp2/1.69.0 ngtcp2/1.22.1 nghttp3/1.19.0 mit-krb5/1.22.2 OpenLDAP/2.6.16",
+      "openssl_rpm": "openssl-libs-4.0.3-1.fc45.aarch64",
+      "policy_rpm": "crypto-policies-20260713-2.gitc42da77.fc45.noarch",
+      "active_policy": "DEFAULT",
+      "policy_groups": "Groups = *?X25519MLKEM768:?x25519_mlkem768:?SecP256r1MLKEM768:?p256_mlkem768:?SecP384r1MLKEM1024:?p384_mlkem1024/*?X25519:?secp256r1:?X448:?secp521r1:?secp384r1:?ffdhe2048:?ffdhe3072:?ffdhe4096:?ffdhe6144:?ffdhe8192",
+      "stock": "X25519MLKEM768",
+      "unrelated_ca_curl_exit": "60",
+      "X25519": "x25519",
+      "X25519MLKEM768": "X25519MLKEM768"
+    }
+  ]
+}

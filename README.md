@@ -15,6 +15,7 @@ integrations and released support from prototypes.
 [Protocol integrations](#protocol-integrations) |
 [Verification tools](#verification-tools) |
 [Additional algorithms](#additional-algorithms) |
+[Distribution packaging and defaults](#distribution-packaging-and-defaults) |
 [Ecosystem notes](#ecosystem-notes) |
 [Coverage gaps](#coverage-gaps) |
 [Contribution guide](#contributing)
@@ -217,11 +218,29 @@ final-standard support. Names and availability may change between releases.
 | [Paragonie `pqcrypto_compat`](https://github.com/paragonie/pqcrypto_compat) | PHP / Packagist: `paragonie/pqcrypto_compat` | **0.1.0** | X-Wing | Hybrid ML-KEM-768 + X25519 KEM. Check the implemented draft revision for interoperability. | [0.1.0 release](https://github.com/paragonie/pqcrypto_compat/releases/tag/v0.1.0) | 2026-12-05 |
 | [`pq_crypto`](https://github.com/roman-haidarov/pq_crypto) | Ruby / RubyGems | **0.3.1** draft-10 compatibility. | X-Wing | 0.3.0 was X-Wing-inspired but incompatible with draft-10; 0.3.1 corrected it. The 0.1.0 hybrid used a different, custom combiner. | [Changelog](https://github.com/roman-haidarov/pq_crypto/blob/0.6.9/CHANGELOG.md) | 2026-12-05 |
 
-## Ecosystem notes
+## Distribution packaging and defaults
 
-- Red Hat ships a PQ subpolicy for RHEL 9.7. Administrators can select `DEFAULT:PQ` to give hybrid groups priority. RHEL 10.1 enables PQ algorithms in its predefined policies. The effective TLS offer depends on the distribution policy as well as the library version. [RHEL 9 policy](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/using-the-system-wide-cryptographic-policies_security-hardening), [RHEL 10.1 release notes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/10.1_release_notes/new-features-and-enhancements)
+On 7 December 2026, curl in Red Hat’s UBI 9.9 and 10.3 minimal images used the same upstream OpenSSL release but negotiated different TLS 1.3 groups. Each Linux arm64 client made an HTTPS request to the same peer, which offered `X25519MLKEM768` and `X25519`. The table records the group the server selected with the image’s stock `DEFAULT` policy.
+
+| Distribution image | Packaged client | OpenSSL | Negotiated group |
+| --- | --- | --- | --- |
+| UBI 9.7 Minimal | curl-minimal 7.76.1 | 3.5.1 | X25519 |
+| UBI 10.1 Minimal | curl 8.12.1 | 3.5.1 | X25519MLKEM768 |
+| UBI 9.9 Minimal | curl-minimal 7.76.1 | 3.5.9 | X25519 |
+| UBI 10.3 Minimal | curl 8.12.1 | 3.5.9 | X25519MLKEM768 |
+| Fedora 45 Minimal | curl 8.21.0 | 4.0.3 | X25519MLKEM768 |
+
+The two UBI 9 policies list only classical groups. Restricting the OpenSSL policy’s `Groups` line to the hybrid group made the same curl binaries negotiate it. Restricting that line to X25519 produced classical exchange on all five images. All five clients rejected the peer when given an unrelated CA. The stock UBI 9 connections therefore lacked post-quantum protection for recorded traffic even though certificate verification worked. [Image digests, RPM builds and results](evidence/curl-packaging.json)
+
+Red Hat documents the opt-in `PQ` subpolicy for RHEL 9.7 and enables PQ algorithms in the predefined RHEL 10.1 policies. [RHEL 9 policy](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/using-the-system-wide-cryptographic-policies_security-hardening), [RHEL 10.1 release notes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/10.1_release_notes/new-features-and-enhancements)
+
+Docker Desktop 4.101.0 for macOS arm64 bundled two Go 1.27.4 binaries with different TLS defaults. Docker CLI 29.10.1 negotiated X25519 when listing containers over verified TCP. Compose 5.8.1 negotiated X25519MLKEM768 when listing projects against the same peer. The CLI binary contains the Go compatibility setting `tlsmlkem=0`. Setting `GODEBUG=tlsmlkem=1` for the CLI switched it to hybrid exchange, and setting `tlsmlkem=0` for Compose switched it to X25519. Both rejected the unrelated CA. These measurements cover the Docker API over TLS. [Binary hashes and results](evidence/docker-desktop-tls.json), [CLI build script](https://raw.githubusercontent.com/docker/cli/c48360f/scripts/build/binary), [Compose build manifest](https://raw.githubusercontent.com/docker/compose/v5.8.1/go.mod), [Go compatibility settings](https://go.dev/doc/godebug)
+
 - SUSE backported the OpenSSH `mlkem768x25519-sha256` exchange to its 9.6p1 packages for SLES 15 SP7. The August maintenance notice lists build `9.6p1-150600.6.49.1`. [Package changelog](https://publiccloudimagechangeinfo.suse.com/google/sles-15-sp7-v20260918-arm64/package_changelogs.html), [SUSE maintenance notice](https://lists.suse.com/pipermail/sle-security-updates/2026-August/028287.html)
 - Canonical recorded `X25519MLKEM768` with the packaged curl and OpenSSL on Ubuntu 25.10. Ubuntu 26.04 LTS also enables hybrid SSH key exchange. These are separate client configurations. [curl handshake](https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840), [26.04 LTS security changes](https://ubuntu.com/blog/ubuntu-26-04-lts-security-updates)
+
+## Ecosystem notes
+
 - **Rust toolchains:** The [Rust Foundation's 2026-12-04 update](https://rustfoundation.org/media/rust-post-quantum-cryptography-and-you/) reports that rustup-distributed Cargo has preferred PQ key exchange on non-Windows platforms since 1.89, but not by default on Windows. Rustup supported PQ key exchange from 1.28.0, but versions 1.28.0 through 1.29.3 did not prioritize it; 1.29.4 was planned. The article also notes platform and provider limitations, including `native-tls` on macOS. These are ecosystem guidance, not a guarantee for every connection.
 - **Web PKI:** Let's Encrypt's [June plan](https://letsencrypt.org/2026/06/03/pq-certs) described Merkle Tree Certificates for PQ authentication. Its [December 3 update](https://letsencrypt.org/2026/12/03/crypto-algorithms) specifies ML-DSA and targets general availability in early February 2027, subject to coordination with browsers and root programs. This is a target, not evidence that issuance has launched.
 - **Cloudflare roadmap:** Its [December 2026 update](https://blog.cloudflare.com/project-quantum-leap/) targets readiness to issue Merkle Tree Certificates in Q1 2027 and full migration of its products and internal infrastructure in 2027. These are plans, not shipped open-source functionality.
@@ -235,7 +254,6 @@ Contributions with versioned upstream evidence are especially welcome:
 | --- | --- |
 | Cryptographic libraries | Additional primitives in Tink Java and other [Tink language implementations](https://github.com/tink-crypto) have separate release histories from Tink C++. |
 | Language and protocol integrations | Earliest Net::HTTP, CPython ssl and reqwest builds supporting hybrid exchange. For each, identify the released client, TLS backend and build settings, then capture the negotiated group. |
-| Packaged clients | Compare Docker CLI and Compose from the same distribution against the same TLS peer. Their Go module compatibility settings can differ. Record both client binaries and the selected groups. |
 | Android platform TLS | Record the installed Conscrypt module, application compatibility setting and negotiated group on a device. The standalone Maven release has a separate default. |
 | SSH authentication | Check the first portable OpenSSH release containing `ssh-mldsa87-p384` and its host, user and CA defaults. [Upstream release follow-up](https://github.com/alpha-omega-security/awesome-post-quantum-support/issues/4) |
 
@@ -282,6 +300,14 @@ with `javac --release 8 -d "$probe_dir" scripts/ProviderSigning.java` after sett
 A `verified` result requires accepting the original message and rejecting a
 changed one. The output also names the provider used for each operation.
 
+To repeat the packaging comparisons, use Python 3.15+ with an OpenSSL CLI.
+Run `python3 scripts/probe_rpm_curl.py` with Docker to replay the five pinned
+images, or pass new Fedora or UBI minimal image digests as arguments. The
+script changes the policy only inside disposable containers. For the macOS
+comparison, run `python3 scripts/probe_docker_clients.py` with Docker Desktop
+installed and Go available to read the binaries’ build settings. The two
+clients send read-only requests to a local test peer.
+
 ### Evidence checklist
 
 1. Link the open-source project, name the upstream component, and identify its
@@ -305,6 +331,11 @@ changed one. The output also names the provider used for each operation.
    defaults, and limitations. Distinguish key exchange from authentication.
 6. Add a `YYYY-MM-DD` checked date. Use **Not established** for uncertainty;
    never turn missing evidence into a claim of non-support.
+
+For a distribution default, record the exact package or image, architecture,
+loaded backend and active policy. Include what the stock client negotiated
+with the peer and what changed when you varied a single setting. Record any
+certificate verification result separately.
 
 Keep projects alphabetical within each table and cells concise. Escape literal
 pipes as `\|`. Record removals and affected version ranges instead of assuming
