@@ -1,0 +1,92 @@
+{
+  "platform": "linux/arm64",
+  "method": "On each distribution, git ls-remote and curl fetched the same Git reference over HTTPS. Each client used the test certificate as a CA. The loopback server used the distribution's default OpenSSL group configuration and recorded the TLS key shares and selected group.",
+  "groups": {
+    "23": "secp256r1",
+    "29": "X25519",
+    "4588": "X25519MLKEM768"
+  },
+  "measurements": [
+    {
+      "distribution": "Debian 13.8",
+      "reviewed": "2026-12-04",
+      "image": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+      "packages": {
+        "git": "1:2.47.3-0+deb13u1",
+        "curl": "8.14.1-2+deb13u7",
+        "libcurl4t64": "8.14.1-2+deb13u7",
+        "libcurl3t64-gnutls": "8.14.1-2+deb13u7",
+        "libgnutls30t64": "3.8.9-3+deb13u4",
+        "libssl3t64": "3.5.9-1~deb13u1"
+      },
+      "server_openssl": "3.5.9",
+      "test_reference": "5cfbffe59da0876aa8d9f6ddde14645af774dd94",
+      "git": {
+        "effective_backend": "GnuTLS 3.8.9",
+        "initial_key_share_ids": [
+          23,
+          29
+        ],
+        "selected_group_id": 29,
+        "http_status": 200,
+        "openssl_conf_control": {
+          "Groups": "P-256",
+          "initial_key_share_ids": [
+            23,
+            29
+          ],
+          "selected_group_id": 29
+        }
+      },
+      "curl": {
+        "effective_backend": "OpenSSL 3.5.9",
+        "initial_key_share_ids": [
+          4588,
+          29
+        ],
+        "selected_group_id": 4588,
+        "http_status": 200,
+        "openssl_conf_control": {
+          "Groups": "P-256",
+          "initial_key_share_ids": [
+            23
+          ],
+          "selected_group_id": 23
+        }
+      }
+    },
+    {
+      "distribution": "Ubuntu 26.04.1 LTS",
+      "reviewed": "2026-12-07",
+      "image": "ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+      "packages": {
+        "git": "1:2.53.0-1ubuntu1.2",
+        "curl": "8.18.0-1ubuntu2.8",
+        "libcurl3t64-gnutls": "8.18.0-1ubuntu2.8",
+        "libcurl4t64": "8.18.0-1ubuntu2.8",
+        "libgnutls30t64": "3.8.12-2ubuntu1.1",
+        "libssl3t64": "3.5.5-1ubuntu3.8"
+      },
+      "server_openssl": "3.5.5",
+      "test_reference": "612b7c7128f364b29dbefd73b46289fc30dfaf63",
+      "git": {
+        "effective_backend": "GnuTLS 3.8.12",
+        "initial_key_share_ids": [
+          23,
+          29
+        ],
+        "selected_group_id": 29,
+        "http_status": 200
+      },
+      "curl": {
+        "effective_backend": "OpenSSL 3.5.5",
+        "initial_key_share_ids": [
+          4588,
+          29
+        ],
+        "selected_group_id": 4588,
+        "http_status": 200
+      }
+    }
+  ]
+}

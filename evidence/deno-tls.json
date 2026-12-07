@@ -1,0 +1,90 @@
+{
+  "checked": "2026-12-07",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "binary_sha256": "a817b1c193d34b58375e92f4e5c0c5f5de1914bf03f9690b5491eddc7b7d4fa5",
+  "version": "deno 2.9.0 (stable, release, aarch64-apple-darwin)\nv8 14.9.207.2-rusty\ntypescript 6.0.3",
+  "server": "OpenSSL 4.1.1 1 Dec 2026",
+  "runs": [
+    {
+      "api": "fetch",
+      "server_groups": "OpenSSL default",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 1,
+      "selected_group": "X25519MLKEM768"
+    },
+    {
+      "api": "node:tls",
+      "server_groups": "OpenSSL default",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 1,
+      "selected_group": "X25519MLKEM768"
+    },
+    {
+      "api": "fetch",
+      "server_groups": "X25519MLKEM768:X25519",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 0,
+      "selected_group": "x25519"
+    },
+    {
+      "api": "fetch",
+      "server_groups": "X25519MLKEM768:X25519",
+      "trusted_ca": false,
+      "exit": 1,
+      "hello_retry_requests": 0,
+      "selected_group": null
+    },
+    {
+      "api": "node:tls",
+      "server_groups": "X25519MLKEM768:X25519",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 0,
+      "selected_group": "x25519"
+    },
+    {
+      "api": "node:tls",
+      "server_groups": "X25519MLKEM768:X25519",
+      "trusted_ca": false,
+      "exit": 1,
+      "hello_retry_requests": 0,
+      "selected_group": null
+    },
+    {
+      "api": "fetch",
+      "server_groups": "X25519",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 0,
+      "selected_group": "x25519"
+    },
+    {
+      "api": "node:tls",
+      "server_groups": "X25519",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 0,
+      "selected_group": "x25519"
+    },
+    {
+      "api": "fetch",
+      "server_groups": "X25519MLKEM768",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 1,
+      "selected_group": "X25519MLKEM768"
+    },
+    {
+      "api": "node:tls",
+      "server_groups": "X25519MLKEM768",
+      "trusted_ca": true,
+      "exit": 0,
+      "hello_retry_requests": 1,
+      "selected_group": "X25519MLKEM768"
+    }
+  ],
+  "archive_sha256": "2d11cf0505d4600a4492de8d07456a7a5e7eedebf68bdcbcb9092f520fcde0f1"
+}

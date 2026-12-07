@@ -1,0 +1,32 @@
+{
+  "checked": "2026-12-07",
+  "cts_revision": "3d1bf2a7eb2b7aaa4636c854ef481f256c40c2dd",
+  "api": "37",
+  "fingerprint": "Android/sdk_phone64_arm64/emu64a:17/CE2A.260420.051.A3/16571990:userdebug/test-keys",
+  "trials": [
+    {
+      "case": "valid",
+      "apk": "v32-rsa-2048_2-mldsa-tgt-36-v3-rsa-2048.apk",
+      "sha256": "2a7b48ef9bc5554cd55793ddd13f3e4c237ce13c8679d83daf03269f9cf45699",
+      "installed": true,
+      "exit": 0,
+      "verdict": "Performing Streamed Install\nSuccess"
+    },
+    {
+      "case": "invalid ML-DSA",
+      "apk": "v32-mldsa-invalid-sig-rsa-2048_2-v3-rsa-2048.apk",
+      "sha256": "4a69be4d718940187c8a3ad4d46b819d08b9f8b7287bf1bf62299f49216a14d7",
+      "installed": false,
+      "exit": 1,
+      "verdict": "Performing Streamed Install\nadb: failed to install v32-mldsa-invalid-sig-rsa-2048_2-v3-rsa-2048.apk: Failure [INSTALL_PARSE_FAILED_NO_CERTIFICATES: Failed to collect certificates from /data/app/vmdl1033170479.tmp/base.apk using APK Signature Scheme v3: Failed to parse/verify signer #1 block: ML-DSA signature did not verify]"
+    },
+    {
+      "case": "invalid RSA",
+      "apk": "v32-mldsa-rsa-2048_2-invalid-sig-v3-rsa-2048.apk",
+      "sha256": "efd97c7a494756278bdba0c826cffec3a69ec55b41e650490c4919368810b6cc",
+      "installed": false,
+      "exit": 1,
+      "verdict": "Performing Streamed Install\nadb: failed to install v32-mldsa-rsa-2048_2-invalid-sig-v3-rsa-2048.apk: Failure [INSTALL_PARSE_FAILED_NO_CERTIFICATES: Failed to collect certificates from /data/app/vmdl804040026.tmp/base.apk using APK Signature Scheme v3: Failed to parse/verify signer #0 block: SHA256withRSA signature did not verify]"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "checked": "2026-12-07",
+  "desktop": "4.101.0",
+  "architecture": "arm64",
+  "server": "OpenSSL 4.1.1 1 Dec 2026",
+  "server_groups": "X25519MLKEM768:X25519",
+  "cli": {
+    "sha256": "d47e67dc2187c8e9ea2bf9cb83f1fd4b7cfce95a34acaf9c31b6c38328b1efc9",
+    "go": "go1.27.4",
+    "default_godebug": "containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httplaxcontentlength=1,httpmuxgo121=1,httpservecontentkeepheaders=1,httpservecontentmaxranges=1,multipathtcp=0,panicnil=1,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,winreadlinkvolume=0,winsymlink=0,x509negativeserial=1,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0",
+    "version": "Docker version 29.10.1, build c48360f",
+    "container_list_requests": [
+      {
+        "GODEBUG": null,
+        "group": "x25519"
+      },
+      {
+        "GODEBUG": "tlsmlkem=1",
+        "group": "X25519MLKEM768"
+      }
+    ],
+    "unrelated_ca": "rejected (unknown authority)"
+  },
+  "compose": {
+    "sha256": "d699c05d51476c48137edb9d976691628d532b6989124e5bd23139d7174f3c9f",
+    "go": "go1.27.4",
+    "default_godebug": "tracebacklabels=0,x509sslcertoverrideplatform=0",
+    "version": "5.8.1",
+    "container_list_requests": [
+      {
+        "GODEBUG": null,
+        "group": "X25519MLKEM768"
+      },
+      {
+        "GODEBUG": "tlsmlkem=0",
+        "group": "x25519"
+      }
+    ],
+    "unrelated_ca": "rejected (unknown authority)"
+  }
+}
