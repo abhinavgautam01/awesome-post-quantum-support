@@ -330,6 +330,7 @@ Contributions with versioned upstream evidence are especially welcome:
 
 | Area | Projects awaiting a verified entry |
 | --- | --- |
+| Certificate issuance: mkcert | Go / development certificates. [FiloSottile/mkcert#670](https://github.com/FiloSottile/mkcert/pull/670) is an unmerged, opt-in ML-DSA-65 proposal requiring Go 1.27+. First supporting release: **Unknown**. [Proposed issuance/verification tests](https://github.com/FiloSottile/mkcert/blob/35c63da59472ba541fd2069c70a6f94bbeacffd8/mldsa_test.go#L84-L140). Checked 2026-12-07. |
 | Cryptographic libraries | Additional primitives in Tink Java and other [Tink language implementations](https://github.com/tink-crypto) have separate release histories from Tink C++. |
 | Language and protocol integrations | Earliest Net::HTTP, CPython ssl and reqwest builds supporting hybrid exchange. For each, identify the released client, TLS backend and build settings, then capture the negotiated group. |
 | Android platform TLS | Record the installed Conscrypt module, application compatibility setting and negotiated group on a device. The standalone Maven release has a separate default. |
