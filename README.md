@@ -239,6 +239,8 @@ final-standard support. Names and availability may change between releases.
 
 ## Distribution packaging and defaults
 
+**Amazon Linux 2027 preview (checked 2026-12-07):** AWS documents `aws-lc`, `aws-lc-libs` and `aws-lc-devel` alongside OpenSSL; OpenSSL 3.5 remains the default system library. Selected packages use AWS-LC, while broader adoption is planned during preview. This is packaging evidence, not a measured PQ negotiation default or a production-release claim. [AWS package and preview comparison](https://docs.aws.amazon.com/linux/al2027/ug/compare-with-al2023.html#key-changes-aws-lc)
+
 On 7 December 2026, curl in Red Hat’s UBI 9.9 and 10.3 minimal images used the same upstream OpenSSL release but negotiated different TLS 1.3 groups. Each Linux arm64 client made an HTTPS request to the same peer, which offered `X25519MLKEM768` and `X25519`. The table records the group the server selected with the image’s stock `DEFAULT` policy.
 
 | Distribution image | Packaged client | OpenSSL | Negotiated group |
