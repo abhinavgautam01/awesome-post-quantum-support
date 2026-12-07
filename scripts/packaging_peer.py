@@ -10,6 +10,7 @@ import sys
 from urllib.parse import urlsplit
 
 GROUPS = "X25519MLKEM768:X25519"
+GIT_REF = "1234567890abcdef1234567890abcdef12345678"
 
 
 def make_cert(directory):
@@ -34,12 +35,15 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self):
         path = re.sub(r"^/v\d+\.\d+/", "/", urlsplit(self.path).path)
         group = self.connection.group()
-        bodies = {"/_ping": b"OK", "/containers/json": b"[]", "/group": group.encode()}
+        bodies = {"/_ping": b"OK", "/containers/json": b"[]", "/group": group.encode(),
+                  "/fixture.git/info/refs": f"{GIT_REF}\trefs/heads/main\n".encode(),
+                  "/fixture.git/HEAD": b"ref: refs/heads/main\n"}
         if path not in bodies:
             self.send_error(404)
             return
         self.server.observations.append((path, group))
         self.send_response(200)
+        self.send_header("X-Probe-Group", group)
         self.send_header("API-Version", "1.52")
         self.send_header("Content-Type", "application/json" if path == "/containers/json" else "text/plain")
         self.send_header("Content-Length", str(len(bodies[path])))

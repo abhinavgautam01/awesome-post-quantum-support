@@ -238,6 +238,7 @@ Docker Desktop 4.101.0 for macOS arm64 bundled two Go 1.27.4 binaries with diffe
 
 - SUSE backported the OpenSSH `mlkem768x25519-sha256` exchange to its 9.6p1 packages for SLES 15 SP7. The August maintenance notice lists build `9.6p1-150600.6.49.1`. [Package changelog](https://publiccloudimagechangeinfo.suse.com/google/sles-15-sp7-v20260918-arm64/package_changelogs.html), [SUSE maintenance notice](https://lists.suse.com/pipermail/sle-security-updates/2026-August/028287.html)
 - Debian 13.8 and Ubuntu 26.04.1 LTS showed the same split on arm64. On each distribution, packaged curl used OpenSSL and negotiated hybrid `X25519MLKEM768`. Git used the GnuTLS build of libcurl and negotiated classical `X25519` when reading the same Git reference over HTTPS. [Package versions and handshake results](evidence/debian-ubuntu-https.json), [Debian Git dependencies](https://packages.debian.org/trixie/arm64/git)
+- On Alpine 3.25 and Arch Linux (x86_64, 7 December 2026), packaged Git and curl both used OpenSSL. All four clients negotiated hybrid `X25519MLKEM768` when reading the same Git reference over HTTPS from a server that also offered classical `X25519`. [Package builds and handshake results](evidence/alpine-arch-https.json), [Arch Git dependencies](https://archlinux.org/packages/extra/x86_64/git/)
 - Canonical recorded `X25519MLKEM768` with the packaged curl and OpenSSL on Ubuntu 25.10. Ubuntu 26.04 LTS also enables hybrid SSH key exchange. These are separate client configurations. [curl handshake](https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840), [26.04 LTS security changes](https://ubuntu.com/blog/ubuntu-26-04-lts-security-updates)
 
 ## Ecosystem notes
@@ -308,6 +309,10 @@ script changes the policy only inside disposable containers. For the macOS
 comparison, run `python3 scripts/probe_docker_clients.py` with Docker Desktop
 installed and Go available to read the binaries’ build settings. The two
 clients send read-only requests to a local test peer.
+
+Run `python3 scripts/probe_git_curl.py alpine:3.25 archlinux:base` to check the current
+Git and curl packages in both distributions. The script installs them in disposable x86_64
+containers and prints the package versions and the group the loopback server selected for each client.
 
 ### Evidence checklist
 
