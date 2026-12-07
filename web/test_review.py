@@ -14,6 +14,43 @@ from test_build import ROW, catalog
 
 
 class CatalogReviewTests(unittest.TestCase):
+    def test_publishers_only_requires_state(self):
+        errors = io.StringIO()
+        with patch("sys.argv", ["review.py", "releases", "--publishers-only"]), \
+                redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+            main()
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn("--publishers-only requires --publisher-state", errors.getvalue())
+
+    def test_partial_failure_keeps_first_baselines_and_replays_unreported_versions(self):
+        crates = "https://crates.io/api/v1/crates/"
+        existing, first = crates + "ml-dsa", crates + "slh-dsa"
+        rows = [ROW.replace("https://example.org/", repo) for repo in
+                ("https://github.com/rustcrypto/signatures", "https://github.com/golang/crypto")]
+        with tempfile.TemporaryDirectory() as tmp:
+            readme, state = Path(tmp) / "README.md", Path(tmp) / "seen.json"
+            readme.write_text(catalog("\n".join(rows)))
+            state.write_text(json.dumps({existing: ["0.1"]}))
+            argv = ["review.py", "--readme", str(readme), "releases", "--publishers-only",
+                    "--publisher-state", str(state)]
+            feeds = {existing: {"0.1", "0.2"}, first: {"0.3"}}
+
+            def check():
+                output = io.StringIO()
+                with patch("sys.argv", argv), redirect_stdout(output), \
+                        patch("publisher_channels.published_versions", side_effect=lambda url, parse: feeds[url]):
+                    main()
+                return list(csv.DictReader(io.StringIO(output.getvalue())))
+
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as failure:
+                check()
+            self.assertEqual(failure.exception.code, 1)
+            self.assertEqual(json.loads(state.read_text()), {existing: ["0.1"], first: ["0.3"]})
+            feeds[first].add("0.4")
+            feeds["https://proxy.golang.org/golang.org/x/crypto/@v/list"] = {"v0.1.0"}
+            additions = [(r["url"], r["tag"]) for r in check() if r["status"] == "newly observed publisher version"]
+            self.assertEqual(additions, [(existing, "0.2"), (first, "0.4")])
+
     def test_one_lookup_per_repo_preserves_backports_and_same_day_prereleases(self):
         first = ROW.replace("https://example.org/", "https://github.com/Owner/Example")
         second = first.replace("Owner/Example", "owner/example/tree/main/submodule")

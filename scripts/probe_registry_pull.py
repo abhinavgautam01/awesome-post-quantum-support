@@ -69,10 +69,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Docker-Content-Digest", digest(data))
         self.send_header("Docker-Distribution-API-Version", "registry/2.0")
         self.end_headers()
-        if self.command == "GET":
-            self.wfile.write(data)
         print(json.dumps({"object": name, "method": self.command, "tls": self.connection.version(),
                           "group": self.connection.group(), "user_agent": self.headers.get("User-Agent")}), flush=True)
+        if self.command == "GET":
+            self.wfile.write(data)
 
 
 def serve(root):
@@ -88,8 +88,8 @@ def serve(root):
         httpd.serve_forever()
 
 
-def docker(*args):
-    return subprocess.check_output(["docker", *args], text=True, timeout=90).strip()
+def docker(*args, timeout=90):
+    return subprocess.check_output(["docker", *args], text=True, timeout=timeout).strip()
 
 
 def probe(root):
@@ -114,16 +114,26 @@ def probe(root):
         docker("pull", "--platform", "linux/arm64", ref)
         pulled = ref
         image = json.loads(docker("image", "inspect", ref))[0]
-        rows = [json.loads(line) for line in docker("logs", container).splitlines()[1:]]
-        gets = {r["object"] for r in rows if r["method"] == "GET"}
+        deadline = time.monotonic() + 5
+        required = {"manifest", "config", "layer"}
+        missing = required
+        while (remaining := deadline - time.monotonic()) > 0:
+            logs = docker("logs", container, timeout=remaining)
+            rows = [json.loads(line) for line in logs.splitlines()[1:]]
+            missing = required - {r["object"] for r in rows if r["method"] == "GET"}
+            if not missing:
+                break
+            time.sleep(.1)
+        else:
+            raise TimeoutError("Missing registry GETs: " + ", ".join(sorted(missing)))
         saved = root / "saved.tar"
         docker("image", "save", "-o", str(saved), ref)
         with tarfile.open(saved) as archive:
             entry, = json.load(archive.extractfile("manifest.json"))
             config_digest = digest(archive.extractfile(entry["Config"]).read())
-        if (not {"manifest", "config", "layer"} <= gets or ref not in image["RepoDigests"]
+        if (ref not in image["RepoDigests"]
                 or config_digest != ids["config"] or image["RootFS"]["Layers"] != [ids["diff_id"]]):
-            raise ValueError("Stored image or registry GETs differ from the fixture")
+            raise ValueError("Stored image differs from the fixture")
         return {"checked": datetime.now(timezone.utc).date().isoformat(), "engine": json.loads(docker(
             "version", "--format", "{{json .Server.Components}}")), "context": docker("context", "show"),
             "client": docker("version", "--format", "{{.Client.Version}}"), "registry_image": PEER_IMAGE,

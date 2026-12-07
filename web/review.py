@@ -120,6 +120,8 @@ def main():
     release.add_argument("--publisher-state", type=Path, help="create or update a local publisher version baseline")
     release.add_argument("--publishers-only", action="store_true", help="skip GitHub and check mapped channels only")
     args = parser.parse_args()
+    if args.command == "releases" and args.publishers_only and not args.publisher_state:
+        parser.error("--publishers-only requires --publisher-state")
     rows = catalog(args.readme.read_text(encoding="utf-8"))
     if not rows:
         parser.error("no catalog rows found")
@@ -129,8 +131,13 @@ def main():
     else:
         context = publisher_channels.publisher_state(args.publisher_state) if args.publisher_state else nullcontext()
         with context as state:
-            if not releases(rows, writer, state, args.publishers_only):
-                sys.exit(1)
+            previous = dict(state or {})
+            success = releases(rows, writer, state, args.publishers_only)
+            if not success and state is not None:
+                # Keep first observations, but report additions to existing baselines again on retry.
+                state.update(previous)
+        if not success:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

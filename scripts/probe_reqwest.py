@@ -194,20 +194,19 @@ def main():
             (None, ["X25519MLKEM768:X25519", "X25519MLKEM768"]),
             ("rustls/prefer-post-quantum", ["X25519MLKEM768:X25519", "X25519"]),
         ]:
-            cmd = ["cargo", "build", "--locked", "--bin", "provider_probe"]
+            cmd = ["cargo", "build", "--locked", "--bin", "provider_probe", "--message-format=json-render-diagnostics"]
             if feature:
                 cmd += ["--features", feature]
-            subprocess.run(cmd, cwd=project, check=True)
-            target_dir = Path(os.environ.get("CARGO_TARGET_DIR", project / "target"))
+            output = subprocess.check_output(cmd, cwd=project, text=True)
+            artifacts = (json.loads(line) for line in output.splitlines())
+            executable, = (item["executable"] for item in artifacts
+                           if item["reason"] == "compiler-artifact" and item["target"]["name"] == "provider_probe"
+                           and item.get("executable"))
             for groups in peers:
                 results.append(
                     dict(
                         additional_feature=feature,
-                        **handshake(
-                            directory,
-                            (project / target_dir / "debug/provider_probe").resolve(),
-                            groups,
-                        ),
+                        **handshake(directory, executable, groups),
                     )
                 )
         print(

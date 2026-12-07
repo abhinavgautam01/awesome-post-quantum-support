@@ -71,7 +71,7 @@ is not committed. The deployment workflow uses **Settings → Pages → GitHub A
 
 For a periodic release check, copy [the 7 December publisher baseline](evidence/publisher-versions-2026-12-07.json) once to a writable path. Run `python web/review.py releases --publisher-state /path/to/seen.json` in the preview environment with curl and an authenticated GitHub CLI. To check only the publisher indexes, add `--publishers-only`. A new state file starts with the versions visible on its first run.
 
-The CSV lists dated GitHub releases and newly observed versions from 22 publisher indexes covering 19 projects. These include NuGet and Maven artifacts, Go toolchain downloads and module versions, and the individual RustCrypto crates in the catalog. Browser coverage includes recent Linux Chrome Stable builds and Firefox major and maintenance releases. The JDK source covers archived OpenJDK GA binaries. The checker also reads platform and security tags from the Android build table, numbered NSS RTM releases from Mozilla’s archive, and Nettle source tarballs from GNU. For GnuTLS it checks the source tarballs in each numbered release series. Each publisher row links to the index that supplied it. The checker advances the baseline after a successful run. Check the release evidence before changing a catalog row.
+The CSV lists dated GitHub releases and newly observed versions from 22 publisher indexes covering 19 projects. These include NuGet and Maven artifacts, Go toolchain downloads and module versions, and the individual RustCrypto crates in the catalog. Browser coverage includes recent Linux Chrome Stable builds and Firefox major and maintenance releases. The JDK source covers archived OpenJDK GA binaries. The checker also reads platform and security tags from the Android build table, numbered NSS RTM releases from Mozilla’s archive, and Nettle source tarballs from GNU. For GnuTLS it checks the source tarballs in each numbered release series. Each publisher row links to the index that supplied it. If any lookup fails, the checker saves first observations for indexes it reached. It advances existing baselines only after a successful run, so the retry reports their new versions again. Check the release evidence before changing a catalog row.
 
 To compare a cryptography research snapshot, run
 `python web/review.py align /path/to/integration/map.sqlite`. The CSV retains
@@ -81,8 +81,9 @@ repository match can refer to a provider shared by several applications.
 ## Running the probes
 
 The handshake probes run against local peers. Run `ruby scripts/probe_net_http.rb`
-with the Ruby installation to check, using a ruby/openssl build with group
-selection and reporting. To repeat the reqwest comparison, download the
+with the Ruby installation to check. The probe requires ruby/openssl with
+`SSLContext#groups=` and `SSLSocket#group`, and libssl with support for
+`X25519MLKEM768`. The catalog measurement used openssl gem 4.0.2. To repeat the reqwest comparison, download the
 [0.13.5 crate](https://static.crates.io/crates/reqwest/reqwest-0.13.5.crate)
 and run `python3 scripts/probe_reqwest.py reqwest-0.13.5.crate` with Cargo,
 Python 3.12+ and an OpenSSL CLI with hybrid-group and trace support. The probe
@@ -97,6 +98,15 @@ with `javac --release 8 -d "$probe_dir" scripts/ProviderSigning.java` after sett
 `probe_dir=$(mktemp -d)`. Run `/path/to/jre/bin/java -cp "$probe_dir" ProviderSigning` with the target runtime.
 A `verified` result requires accepting the original message and rejecting a
 changed one. The output also names the provider used for each operation.
+
+On the macOS arm64 Semeru Open Edition 17.0.16+8 JRE, run the stock command first.
+Then register OpenJCEPlus for a second run with an additional security properties file.
+Set `JRE_JAVA` to the path of that JRE's `bin/java`.
+
+```sh
+printf '%s\n' 'security.provider.14=OpenJCEPlus' > "$probe_dir/semeru.security"
+"$JRE_JAVA" -Djava.security.properties="$probe_dir/semeru.security" -cp "$probe_dir" ProviderSigning
+```
 
 To repeat the packaging comparisons, use Python 3.15+ with an OpenSSL CLI.
 Run `python3 scripts/probe_rpm_curl.py` with Docker to replay the five pinned
@@ -117,7 +127,7 @@ docker build --no-cache --platform linux/arm64 -t pq-debian-transports -f script
 docker run --rm --platform linux/arm64 pq-debian-transports
 ```
 
-For SUSE, run `sh scripts/probe_suse_ssh.sh` as root in a disposable SLE BCI container with the recorded SSH packages installed. The probe prints the negotiated exchange and host key for each authenticated session. [Image and RPMs](evidence/suse-openssh.json)
+For SUSE, run `sh scripts/probe_suse_ssh.sh` as root in a disposable SLE BCI container with the recorded SSH packages installed. The probe prints the negotiated exchange and host key algorithm for each authenticated session. [Image and RPMs](evidence/suse-openssh.json)
 
 To compare Go module routes using the Debian packages available at build time, use the following commands.
 

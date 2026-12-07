@@ -5,6 +5,10 @@ require "openssl"
 require "socket"
 require "timeout"
 
+unless OpenSSL::SSL::SSLContext.method_defined?(:groups=) && OpenSSL::SSL::SSLSocket.method_defined?(:group)
+  abort "This probe requires ruby/openssl with SSLContext#groups= and SSLSocket#group (installed: #{OpenSSL::VERSION})."
+end
+
 key = OpenSSL::PKey::EC.generate("prime256v1")
 cert = OpenSSL::X509::Certificate.new
 cert.version = 2
