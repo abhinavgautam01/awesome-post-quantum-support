@@ -42,6 +42,48 @@ class SiteBuildTests(unittest.TestCase):
             with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, r"README\.md:\d+"):
                 build_page(catalog(broken))
 
+    def test_groups_same_name_across_and_within_collections(self):
+        other = ROW.replace("[Fixture]", "[Other project]")
+        source = catalog(ROW).replace(ROW, f"{ROW}\n{other}\n{ROW}", 1)
+        result = build_page(source)
+        self.assertEqual(result.count('class="project-group"'), 1)
+        group_start = '<details class="project-group"><summary><strong class="project-name">Fixture</strong>'
+        fixture, single = result.split(group_start, 1)[1].rsplit('<details class="record"', 1)
+        self.assertEqual(fixture.count('class="record"'), 5)
+        self.assertTrue(fixture.rstrip().endswith("</details></details>"))
+        self.assertIn('<span class="record-count">5 release records</span>', fixture)
+        self.assertEqual(fixture.count('data-section="libraries-and-runtimes"'), 2)
+        self.assertIn('data-section="protocol-integrations"', fixture)
+        self.assertIn('<strong class="project-name">Other project</strong>', single)
+        self.assertIn('<span class="release"><strong>Unknown</strong>', single)
+        self.assertIn('class="collection-note" id="protocol-integrations"', result)
+
+    def test_sorts_project_records_by_first_supporting_version_descending(self):
+        versions = (
+            "**Unknown** earliest release; documented in **99.0.0**.",
+            "**3.8.9** first feature; **40.0.0** later feature.",
+            "**3.8.10-rc.2** early candidate.",
+            "**3.8.10p2** portable patch.",
+            "Since **3.8.10** stable.",
+            "**3.8.10-rc.10** later candidate.",
+            "3.8.9.0 equivalent version.",
+            "**`snapshot-2025-10`** development snapshot.",
+        )
+        rows = "\n".join(ROW.replace("**Unknown**", version) for version in versions)
+        result = build_page(catalog(ROW).replace(ROW, rows, 1))
+        labels = (
+            "portable patch",
+            "stable.",
+            "later candidate",
+            "early candidate",
+            "first feature",
+            "equivalent version",
+            "earliest release",
+            "development snapshot",
+        )
+        positions = [result.index(label, result.index('<div id="project-list">')) for label in labels]
+        self.assertEqual(positions, sorted(positions))
+
     def test_missing_table_is_reported_instead_of_dropping_a_collection(self):
         with self.assertRaisesRegex(ValueError, "Missing project table.*Protocol integrations"):
             build_page(catalog(ROW).replace("## Protocol integrations", "## Renamed section"))
