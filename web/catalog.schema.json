@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PQ Atlas catalog snapshot",
+  "description": "Version 1 of the post-quantum support catalog published as catalog.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "title", "reviewed_on", "notice", "collections", "records", "project_security_history"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "title": { "type": "string" },
+    "reviewed_on": { "type": "string", "format": "date" },
+    "notice": { "type": ["string", "null"] },
+    "collections": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/collection" }
+    },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/releaseRecord" }
+    },
+    "project_security_history": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/projectEvidence" }
+    }
+  },
+  "$defs": {
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "record_count"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "record_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "type": "string" },
+        "url": { "type": "string", "format": "uri-reference" }
+      }
+    },
+    "sourceLinks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/link" }
+    },
+    "releaseRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project", "project_links", "collection", "languages", "ecosystem",
+        "first_supporting_release", "details", "sources", "checked_on", "security_evidence"
+      ],
+      "properties": {
+        "project": { "type": "string" },
+        "project_links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        },
+        "collection": { "type": "string", "description": "ID of the collection containing this record." },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "ecosystem": { "type": "string" },
+        "first_supporting_release": {
+          "type": "string",
+          "description": "Catalog text as written, which can name multiple releases or mark the first release as unknown."
+        },
+        "details": {
+          "type": "object",
+          "description": "Coverage and caveats keyed by the collection's table headings.",
+          "additionalProperties": { "type": "string" }
+        },
+        "sources": { "$ref": "#/$defs/sourceLinks" },
+        "checked_on": { "type": "string", "format": "date", "description": "Date the sources were reviewed." },
+        "security_evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/releaseEvidence" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["type", "scope", "reviewer_or_issuer", "date", "sources"],
+      "properties": {
+        "type": {
+          "enum": [
+            "Independent code audit", "Protocol-design review", "Formal verification",
+            "Algorithm validation (CAVP)", "Module validation (CMVP)", "Self-review"
+          ]
+        },
+        "scope": { "type": "string" },
+        "reviewer_or_issuer": { "type": "string" },
+        "date": { "type": "string", "description": "Evidence date or period as given in the catalog." },
+        "sources": { "$ref": "#/$defs/sourceLinks" }
+      }
+    },
+    "releaseEvidence": {
+      "$ref": "#/$defs/evidence",
+      "unevaluatedProperties": false
+    },
+    "projectEvidence": {
+      "$ref": "#/$defs/evidence",
+      "unevaluatedProperties": false,
+      "required": ["project", "project_links"],
+      "properties": {
+        "project": { "type": "string" },
+        "project_links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        }
+      }
+    }
+  }
+}

@@ -342,6 +342,7 @@ if __name__ == "__main__":
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text(page, encoding="utf-8")
     shutil.copytree(WEB / "assets", DIST / "assets", dirs_exist_ok=True)
+    shutil.copyfile(WEB / "catalog.schema.json", DIST / "catalog.schema.json")
     # A running preview can read the previous snapshot while the new one is written.
     with TemporaryDirectory(dir=DIST) as staging:
         snapshot_file = Path(staging) / "catalog.json"

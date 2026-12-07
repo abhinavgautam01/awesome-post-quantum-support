@@ -99,9 +99,10 @@ is not committed. The deployment workflow uses **Settings → Pages → GitHub A
 
 ### Catalog JSON
 
-The build also writes `dist/catalog.json`. The existing GitHub Pages workflow
-publishes it alongside the website. To test it locally, serve the built
-directory and query the snapshot from a second terminal.
+The build writes `dist/catalog.json` and publishes its
+[JSON Schema](web/catalog.schema.json) alongside it at `/catalog.schema.json`.
+The schema uses Draft 2020-12 and describes the version 1 snapshot. To test it
+locally, serve the built directory and query the snapshot from a second terminal.
 
 ```sh
 python web/build.py
