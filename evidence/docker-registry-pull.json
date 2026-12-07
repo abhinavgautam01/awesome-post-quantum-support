@@ -1,0 +1,90 @@
+{
+  "checked": "2026-12-07",
+  "engine": [
+    {
+      "Name": "Engine",
+      "Version": "29.10.1",
+      "Details": {
+        "ApiVersion": "1.57",
+        "Arch": "arm64",
+        "BuildTime": "Tue Nov 24 19:44:25 2026",
+        "Experimental": "false",
+        "GitCommit": "54cd494",
+        "GoVersion": "go1.27.4",
+        "KernelVersion": "7.0.14-linuxkit",
+        "MinAPIVersion": "1.40",
+        "Module": "github.com/moby/moby/v2",
+        "ModuleVersion": "v2.0.0-beta.31+54cd494d0b39",
+        "Os": "linux"
+      }
+    },
+    {
+      "Name": "containerd",
+      "Version": "v2.4.2",
+      "Details": {
+        "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+      }
+    },
+    {
+      "Name": "runc",
+      "Version": "1.5.3",
+      "Details": {
+        "GitCommit": "v1.5.3-0-g46365c62"
+      }
+    },
+    {
+      "Name": "docker-init",
+      "Version": "0.19.0",
+      "Details": {
+        "GitCommit": "de40ad0"
+      }
+    }
+  ],
+  "context": "desktop-linux",
+  "client": "29.10.1",
+  "registry_image": "python@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e",
+  "registry": "loopback with a private certificate, no CA installed",
+  "groups": "X25519MLKEM768:X25519",
+  "digests": {
+    "manifest": "sha256:dcc04f8bcbc81fcb209178d51513410fef98613c6795a3fd627473af7b7cf3c4",
+    "config": "sha256:ecd8bb858f434dd9feacaeae96bc50bbee65b4ab16e4fc4dd68fa950f1443ae5",
+    "layer": "sha256:1f70878dee1db34e478588812dc35e0039082466e4b42d04791bfd13535a01de",
+    "diff_id": "sha256:f96e6d38b35ee0d65903ba019748e0246246b346ad68bf26a0a62412adb98ac1"
+  },
+  "server": "OpenSSL 3.5.9 29 Sep 2026",
+  "requests": [
+    {
+      "object": "manifest",
+      "method": "HEAD",
+      "tls": "TLSv1.3",
+      "group": "X25519MLKEM768",
+      "user_agent": "docker/29.10.1 go/go1.27.4 git-commit/54cd494 kernel/7.0.14-linuxkit os/linux arch/arm64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.10.1 \\(darwin\\))"
+    },
+    {
+      "object": "manifest",
+      "method": "GET",
+      "tls": "TLSv1.3",
+      "group": "X25519MLKEM768",
+      "user_agent": "docker/29.10.1 go/go1.27.4 git-commit/54cd494 kernel/7.0.14-linuxkit os/linux arch/arm64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.10.1 \\(darwin\\))"
+    },
+    {
+      "object": "config",
+      "method": "GET",
+      "tls": "TLSv1.3",
+      "group": "X25519MLKEM768",
+      "user_agent": "docker/29.10.1 go/go1.27.4 git-commit/54cd494 kernel/7.0.14-linuxkit os/linux arch/arm64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.10.1 \\(darwin\\))"
+    },
+    {
+      "object": "layer",
+      "method": "GET",
+      "tls": "TLSv1.3",
+      "group": "X25519MLKEM768",
+      "user_agent": "docker/29.10.1 go/go1.27.4 git-commit/54cd494 kernel/7.0.14-linuxkit os/linux arch/arm64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.10.1 \\(darwin\\))"
+    }
+  ],
+  "verified": [
+    "manifest digest",
+    "config digest",
+    "layer diff ID"
+  ]
+}
