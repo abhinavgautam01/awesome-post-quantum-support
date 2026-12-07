@@ -1,5 +1,6 @@
 """Build a self-contained GitHub Pages site from the root README."""
 
+import json
 import re
 import shutil
 from collections import Counter, defaultdict
@@ -8,6 +9,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from string import Template
+from tempfile import TemporaryDirectory
 from urllib.parse import urljoin
 
 from markdown_it import MarkdownIt
@@ -15,6 +17,8 @@ from markdown_it.tree import SyntaxTreeNode
 
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
+DIST = ROOT / "dist"
+CATALOG_SCHEMA_VERSION = 1
 REPO = "https://github.com/alpha-omega-security/awesome-post-quantum-support"
 RECORD_COLUMNS = ("Project", "Language / ecosystem", "First supporting release")
 REQUIRED_TABLES = {
@@ -102,8 +106,13 @@ def slug(text):
     return re.sub(r"[^\w-]+", "-", text.casefold()).strip("-")
 
 
-def links(node):
-    return list(dict.fromkeys(n.attrGet("href") for n in node.walk() if n.type == "link"))
+def link_refs(node):
+    refs = {}
+    for link in node.walk():
+        if link.type == "link":
+            url = link.attrGet("href")
+            refs.setdefault(url, {"label": plain(link), "url": url})
+    return list(refs.values())
 
 
 def check_row(row, lines, width):
@@ -117,6 +126,7 @@ def check_row(row, lines, width):
 def security_register(nodes, lines, render):
     """Only explicit (component, release-row source) pairs can annotate a record."""
     scoped = defaultdict(list)
+    history = []
     types = set()
     heading = ""
     for node in nodes:
@@ -133,24 +143,29 @@ def security_register(nodes, lines, render):
             component, kind, scope, issuer, when, source = row.children
             kind = plain(kind)
             where = f"README.md:{row.map[0] + 1}"
-            if kind not in SECURITY_TYPES or not any(url.startswith(("https://", "http://"))
-                                                    for url in links(source)):
+            sources = link_refs(source)
+            if kind not in SECURITY_TYPES or not any(ref["url"].startswith(("https://", "http://"))
+                                                    for ref in sources):
                 raise ValueError(f"{where}: security evidence needs a known type and a public source link")
+            evidence = {"type": kind, "scope": plain(scope), "reviewer_or_issuer": plain(issuer),
+                        "date": plain(when), "sources": sources}
+            targets = link_refs(component)
             types.add(kind)
             row.nester_tokens.opening.attrSet("data-security-type", kind)
             if heading == "Feature-specific evidence":
-                targets = links(component)
                 if len(targets) != 1:
                     raise ValueError(f"{where}: link the component to one release-row source")
-                key = (plain(component), targets[0])
-                scoped[key].append(
-                    f'<li data-security-type="{escape(kind)}"><strong>{escape(kind)}</strong>'
-                    f' &middot; {render(issuer.children[0])} &middot; {render(when.children[0])}'
-                    f'<p>{render(scope.children[0])}</p>{render(source.children[0])}</li>')
-    return scoped, types
+                key = (plain(component), targets[0]["url"])
+                html = (f'<li data-security-type="{escape(kind)}"><strong>{escape(kind)}</strong>'
+                        f' &middot; {render(issuer.children[0])} &middot; {render(when.children[0])}'
+                        f'<p>{render(scope.children[0])}</p>{render(source.children[0])}</li>')
+                scoped[key].append((html, evidence))
+            else:
+                history.append({"project": plain(component), "project_links": targets, **evidence})
+    return scoped, types, history
 
 
-def build_page(source):
+def build_catalog(source):
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     tree = SyntaxTreeNode(md.parse(source))
     lines = source.splitlines()
@@ -174,6 +189,7 @@ def build_page(source):
     intro = sections.pop("")
     title = plain(next(n for n in intro if n.type == "heading" and n.tag == "h1"))
     notice = ""
+    notice_text = None
     description = ""
     reviewed = None
     for node in intro:
@@ -181,6 +197,7 @@ def build_page(source):
             continue
         text = plain(node)
         if text.startswith("PRE-RELEASE:"):
+            notice_text = text
             notice = f'<aside class="notice"><span aria-hidden="true">!</span>{render(node)}</aside>'
         elif text.startswith("Last catalog review:"):
             match = re.match(r"Last catalog review: (\d{4}-\d{2}-\d{2})", text)
@@ -196,7 +213,8 @@ def build_page(source):
     languages = set()
     collections = []
     reference = []
-    scoped, security_types = security_register(sections.get("Security evidence", []), lines, render)
+    release_records = []
+    scoped, security_types, history = security_register(sections.get("Security evidence", []), lines, render)
     type_options = "".join(f'<option>{escape(t)}</option>' for t in sorted(security_types))
     matches = Counter()
     for name, nodes in sections.items():
@@ -222,23 +240,26 @@ def build_page(source):
                 project, ecosystem, release = cells[:3]
                 label = plain(project)
                 ecosystem_name = plain(ecosystem)
+                release_text = plain(release)
                 language_list = [s.strip() for s in ecosystem_name.partition("/")[0].split(",")]
                 languages.update(language_list)
                 checked = date.fromisoformat(plain(cells[-1]))
-                sources = links(cells[-2])
+                sources = link_refs(cells[-2])
                 if not sources:
                     raise ValueError(f"README.md:{line + 1}: missing upstream source link")
                 entries = []
-                for url in sources:
-                    target = (label, url)
+                for ref in sources:
+                    target = (label, ref["url"])
                     if target in scoped:
                         matches[target] += 1
                         entries.extend(scoped[target])
                 security = (f'<section class="source-block security"><h4>Security evidence</h4>'
-                            f'<ul>{"".join(entries)}</ul></section>') if entries else ""
+                            f'<ul>{"".join(html for html, _ in entries)}</ul></section>') if entries else ""
                 details = []
+                detail_text = {}
                 for heading, cell in zip(headers[3:-2], cells[3:-2]):
                     value = plain(cell)
+                    detail_text[heading] = value
                     # Negative/unknown cells retain their meaning without becoming algorithm hits.
                     index_label = not (value == "—" or value.startswith(("Not established", "See ")))
                     details.append(f'<div><dt data-index="{int(index_label)}">{escape(heading)}</dt>'
@@ -250,9 +271,21 @@ def build_page(source):
                     f'<div class="record-foot"><span>Project: {render(project.children[0])}</span>'
                     f'<span>Checked <time>{checked.isoformat()}</time></span></div>'
                 )
+                release_records.append({
+                    "project": label,
+                    "project_links": link_refs(project),
+                    "collection": key,
+                    "languages": language_list,
+                    "ecosystem": ecosystem_name,
+                    "first_supporting_release": release_text,
+                    "details": detail_text,
+                    "sources": sources,
+                    "checked_on": checked.isoformat(),
+                    "security_evidence": [evidence for _, evidence in entries],
+                })
                 projects[label].append(ReleaseRecord(
                     collection=name, section=key, languages=language_list, ecosystem=ecosystem_name,
-                    release=render(release.children[0]), release_text=plain(release), evidence=evidence,
+                    release=render(release.children[0]), release_text=release_text, evidence=evidence,
                 ))
                 record_count += 1
         if record_count:
@@ -280,19 +313,39 @@ def build_page(source):
                       f'{escape(name)} <span>{count}</span></button>' for name, count in categories.items())
     options = "".join(f'<option>{escape(lang)}</option>' for lang in sorted(languages, key=str.casefold))
     project_groups = [render_project(label, projects[label]) for label in sorted(projects, key=str.casefold)]
-    return Template((WEB / "index.html").read_text("utf-8")).substitute(
+    page = Template((WEB / "index.html").read_text("utf-8")).substitute(
         title=escape(title), repo=REPO, intro=description, notice=notice, total=total,
         projects=len(projects), sections=len(categories), date_iso=reviewed.isoformat(),
         date_label=f"{reviewed:%b} {reviewed.day}, {reviewed.year}", buttons=buttons,
         languages=options, security_options=type_options,
         collections="\n".join(collections), groups="\n".join(project_groups),
         reference="\n".join(reference))
+    snapshot = {
+        "schema_version": CATALOG_SCHEMA_VERSION,
+        "title": title,
+        "reviewed_on": reviewed.isoformat(),
+        "notice": notice_text,
+        "collections": [{"id": slug(name), "name": name, "record_count": count}
+                        for name, count in categories.items()],
+        "records": release_records,
+        "project_security_history": history,
+    }
+    return page, snapshot
+
+
+def build_page(source):
+    return build_catalog(source)[0]
 
 
 if __name__ == "__main__":
-    page = build_page((ROOT / "README.md").read_text("utf-8"))
-    out = ROOT / "dist"
-    out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(page, encoding="utf-8")
-    shutil.copytree(WEB / "assets", out / "assets", dirs_exist_ok=True)
-    print(f"Built {out / 'index.html'}")
+    page, snapshot = build_catalog((ROOT / "README.md").read_text("utf-8"))
+    DIST.mkdir(exist_ok=True)
+    (DIST / "index.html").write_text(page, encoding="utf-8")
+    shutil.copytree(WEB / "assets", DIST / "assets", dirs_exist_ok=True)
+    shutil.copyfile(WEB / "catalog.schema.json", DIST / "catalog.schema.json")
+    # A running preview can read the previous snapshot while the new one is written.
+    with TemporaryDirectory(dir=DIST) as staging:
+        snapshot_file = Path(staging) / "catalog.json"
+        snapshot_file.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        snapshot_file.replace(DIST / "catalog.json")
+    print(f"Built {DIST / 'index.html'} and {DIST / 'catalog.json'}")

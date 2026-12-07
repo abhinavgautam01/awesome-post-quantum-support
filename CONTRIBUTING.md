@@ -97,6 +97,27 @@ To preview a site change locally with Python 3.10+, install
 run `python web/build.py` and open `dist/index.html`. The generated `dist/`
 is not committed. The deployment workflow uses **Settings → Pages → GitHub Actions**.
 
+### Catalog JSON
+
+The build writes `dist/catalog.json` and publishes its
+[JSON Schema](web/catalog.schema.json) alongside it at `/catalog.schema.json`.
+The schema uses Draft 2020-12 and describes the version 1 snapshot. To test it
+locally, serve the built directory and query the snapshot from a second terminal.
+
+```sh
+python web/build.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+```sh
+curl -fsS http://127.0.0.1:8000/catalog.json |
+  jq '.records[] | select(.project == "OpenSSL")'
+```
+
+The snapshot includes its schema version, catalog review date and notice,
+collections, release records with source links and checked dates, and separate
+project security history.
+
 ## Release checks
 
 For a periodic release check, copy [the 7 December publisher baseline](evidence/publisher-versions-2026-12-07.json) once to a writable path. Run `python web/review.py releases --publisher-state /path/to/seen.json` in the preview environment with curl and an authenticated GitHub CLI. To check only the publisher indexes, add `--publishers-only`. A new state file starts with the versions visible on its first run.
