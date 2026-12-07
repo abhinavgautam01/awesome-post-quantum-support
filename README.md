@@ -236,8 +236,9 @@ Red Hat documents the opt-in `PQ` subpolicy for RHEL 9.7 and enables PQ algorith
 
 Docker Desktop 4.101.0 for macOS arm64 bundled two Go 1.27.4 binaries with different TLS defaults. Docker CLI 29.10.1 negotiated X25519 when listing containers over verified TCP. Compose 5.8.1 negotiated X25519MLKEM768 when listing projects against the same peer. The CLI binary contains the Go compatibility setting `tlsmlkem=0`. Setting `GODEBUG=tlsmlkem=1` for the CLI switched it to hybrid exchange, and setting `tlsmlkem=0` for Compose switched it to X25519. Both rejected the unrelated CA. These measurements cover the Docker API over TLS. [Binary hashes and results](evidence/docker-desktop-tls.json), [CLI build script](https://raw.githubusercontent.com/docker/cli/c48360f/scripts/build/binary), [Compose build manifest](https://raw.githubusercontent.com/docker/compose/v5.8.1/go.mod), [Go compatibility settings](https://go.dev/doc/godebug)
 
-- SUSE backported the OpenSSH `mlkem768x25519-sha256` exchange to its 9.6p1 packages for SLES 15 SP7. The August maintenance notice lists build `9.6p1-150600.6.49.1`. [Package changelog](https://publiccloudimagechangeinfo.suse.com/google/sles-15-sp7-v20260918-arm64/package_changelogs.html), [SUSE maintenance notice](https://lists.suse.com/pipermail/sle-security-updates/2026-August/028287.html)
+- SUSE backported the OpenSSH `mlkem768x25519-sha256` exchange to its 9.6p1 packages for SLES 15 SP7. The August maintenance notice lists build `9.6p1-150600.6.49.1`. In the arm64 SLE 15 SP7 BCI image with build `9.6p1-150600.6.52.2` installed, the stock client and server selected `sntrup761x25519-sha512@openssh.com`. When the server offered only `mlkem768x25519-sha256`, the client completed the same command with that exchange. Both sessions used the same pinned Ed25519 host key. [SSH handshakes](evidence/suse-openssh.json), [Package changelog](https://publiccloudimagechangeinfo.suse.com/google/sles-15-sp7-v20260918-arm64/package_changelogs.html), [SUSE maintenance notice](https://lists.suse.com/pipermail/sle-security-updates/2026-August/028287.html)
 - Debian 13.8 and Ubuntu 26.04.1 LTS showed the same split on arm64. On each distribution, packaged curl used OpenSSL and negotiated hybrid `X25519MLKEM768`. Git used the GnuTLS build of libcurl and negotiated classical `X25519` when reading the same Git reference over HTTPS. [Package versions and handshake results](evidence/debian-ubuntu-https.json), [Debian Git dependencies](https://packages.debian.org/trixie/arm64/git)
+- Installing Debian’s trixie-backports GnuTLS build of libcurl (8.23.0 in place of 8.14.1) changed the library loaded by Git 2.47.3. On arm64, the same Git HTTPS helper negotiated `X25519` before and after the upgrade. Both runs failed against a TLS 1.3 peer that required `X25519MLKEM768`. Stock curl read the reference from that peer. [APT selection, binary hashes and handshakes](evidence/debian-transports.json), [Debian backports package](https://packages.debian.org/trixie-backports/libcurl3t64-gnutls)
 - On Alpine 3.25 and Arch Linux (x86_64, 7 December 2026), packaged Git and curl both used OpenSSL. All four clients negotiated hybrid `X25519MLKEM768` when reading the same Git reference over HTTPS from a server that also offered classical `X25519`. [Package builds and handshake results](evidence/alpine-arch-https.json), [Arch Git dependencies](https://archlinux.org/packages/extra/x86_64/git/)
 - Canonical recorded `X25519MLKEM768` with the packaged curl and OpenSSL on Ubuntu 25.10. Ubuntu 26.04 LTS also enables hybrid SSH key exchange. These are separate client configurations. [curl handshake](https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840), [26.04 LTS security changes](https://ubuntu.com/blog/ubuntu-26-04-lts-security-updates)
 
@@ -246,6 +247,16 @@ Docker Desktop 4.101.0 for macOS arm64 bundled two Go 1.27.4 binaries with diffe
 - **Rust toolchains:** The [Rust Foundation's 2026-12-04 update](https://rustfoundation.org/media/rust-post-quantum-cryptography-and-you/) reports that rustup-distributed Cargo has preferred PQ key exchange on non-Windows platforms since 1.89, but not by default on Windows. Rustup supported PQ key exchange from 1.28.0, but versions 1.28.0 through 1.29.3 did not prioritize it; 1.29.4 was planned. The article also notes platform and provider limitations, including `native-tls` on macOS. These are ecosystem guidance, not a guarantee for every connection.
 - **Web PKI:** Let's Encrypt's [June plan](https://letsencrypt.org/2026/06/03/pq-certs) described Merkle Tree Certificates for PQ authentication. Its [December 3 update](https://letsencrypt.org/2026/12/03/crypto-algorithms) specifies ML-DSA and targets general availability in early February 2027, subject to coordination with browsers and root programs. This is a target, not evidence that issuance has launched.
 - **Cloudflare roadmap:** Its [December 2026 update](https://blog.cloudflare.com/project-quantum-leap/) targets readiness to issue Merkle Tree Certificates in Q1 2027 and full migration of its products and internal infrastructure in 2027. These are plans, not shipped open-source functionality.
+
+On Debian 13.8 arm64, three Cargo builds fetched the same crate from a local sparse registry and as a Git dependency. The registry column covers both the index and the crate download. Each fetch used a fresh cache and the same TLS peer. [Cargo build details and per-request handshakes](evidence/debian-transports.json)
+
+| Cargo build | Sparse registry | Built-in Git | System Git (`net.git-fetch-with-cli`) |
+| --- | --- | --- | --- |
+| Debian 1.85.1 | X25519MLKEM768 | X25519 | X25519 |
+| rustup 1.85.1 | X25519 | X25519 | X25519 |
+| rustup 1.100.1 | X25519MLKEM768 | X25519MLKEM768 | X25519 |
+
+The two 1.85.1 binaries report the same Cargo source commit. Debian's registry client used the system libcurl with OpenSSL 3.5.10. The rustup build bundled libcurl with OpenSSL 1.1.1w. All three builds invoked the same Debian Git when CLI fetching was enabled. [Debian Cargo dependencies](https://packages.debian.org/trixie/cargo), [Cargo Git transport setting](https://doc.rust-lang.org/cargo/reference/config.html#netgit-fetch-with-cli)
 
 ## Coverage gaps
 
@@ -313,6 +324,15 @@ clients send read-only requests to a local test peer.
 Run `python3 scripts/probe_git_curl.py alpine:3.25 archlinux:base` to check the current
 Git and curl packages in both distributions. The script installs them in disposable x86_64
 containers and prints the package versions and the group the loopback server selected for each client.
+
+To repeat the Debian backports and Cargo fetches with current Debian packages, run the following from the repository root. The probe installs the backport after measuring the stable clients. It prints the package changes and the TLS group for each successful request.
+
+```sh
+docker build --no-cache --platform linux/arm64 -t pq-debian-transports -f scripts/debian-transports.Dockerfile scripts
+docker run --rm --platform linux/arm64 pq-debian-transports
+```
+
+For SUSE, run `sh scripts/probe_suse_ssh.sh` as root in a disposable SLE BCI container with the recorded SSH packages installed. The probe prints the negotiated exchange and host key for each authenticated session. [Image and RPMs](evidence/suse-openssh.json)
 
 ### Evidence checklist
 

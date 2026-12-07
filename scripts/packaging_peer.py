@@ -16,7 +16,7 @@ GIT_REF = "1234567890abcdef1234567890abcdef12345678"
 def make_cert(directory):
     subprocess.run([
         "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
-        "-subj", "/CN=packaging probe", "-addext", "subjectAltName=IP:127.0.0.1",
+        "-subj", "/CN=packaging probe", "-addext", "subjectAltName=IP:127.0.0.1,DNS:localhost",
         "-addext", "basicConstraints=critical,CA:TRUE",
         "-keyout", str(directory / "key.pem"), "-out", str(directory / "ca.pem"),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)

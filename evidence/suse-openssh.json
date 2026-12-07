@@ -1,0 +1,80 @@
+{
+  "reviewed": "2026-12-04",
+  "image": "registry.suse.com/bci/bci-base@sha256:85bd41bf8caca6d63368e09256bc1b7445bbee99df4b5dc248005a89024201d2",
+  "platform": "linux/arm64",
+  "installed_client": "9.6p1-150600.6.52.2",
+  "installed_server": "9.6p1-150600.6.52.2",
+  "current_policy": "DEFAULT",
+  "backend_sha256": "4d35d44197695d38761feb26d1ed5a78f90ba746b4cc6ba1abb34a6d00b4da7b",
+  "effective_kex_first_two": [
+    "sntrup761x25519-sha512@openssh.com",
+    "mlkem768x25519-sha256"
+  ],
+  "runs": [
+    {
+      "peer_kex": "stock",
+      "selected_kex": "sntrup761x25519-sha512@openssh.com",
+      "host_key_algorithm": "ssh-ed25519",
+      "authenticated": true,
+      "stdout": "verified"
+    },
+    {
+      "peer_kex": "mlkem768x25519-sha256",
+      "selected_kex": "mlkem768x25519-sha256",
+      "host_key_algorithm": "ssh-ed25519",
+      "authenticated": true,
+      "stdout": "verified"
+    }
+  ],
+  "rpms": {
+    "libcbor0_10": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/libcbor0_10-0.10.1-150500.1.1.aarch64.rpm",
+      "sha256": "92edd0f857943404c97b67ba3ee8883521ee843755a088e381537944f46d40da"
+    },
+    "libedit0": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/libedit0-3.1.snap20150325-2.12.aarch64.rpm",
+      "sha256": "d61b7dfa7be8a4ba95822c6615105a81d9611340d3fb02fd360f80fcd3dd0978"
+    },
+    "libfido2-1": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/libfido2-1-1.13.0-150600.10.3.aarch64.rpm",
+      "sha256": "a38ae00725e53462df0d4428e33131d5d3abc74571ed3f1d281020dab17007fc"
+    },
+    "libhidapi-hidraw0": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/libhidapi-hidraw0-0.10.1-150300.3.2.1.aarch64.rpm",
+      "sha256": "640dc5537f46180fe10441a830a0d37ee0d6aed133909b55c348dc3170358784"
+    },
+    "liblz4-1": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/liblz4-1-1.9.4-150600.1.4.aarch64.rpm",
+      "sha256": "205342e746f40d8e603a5ebff8a07b86382c34110d617836ea7ac36a48b42796"
+    },
+    "libsystemd0": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/libsystemd0-254.27-150600.4.71.2.aarch64.rpm",
+      "sha256": "eeca5d92472c757b02773e0fc9f45e794472a042fc7c79c841c67e12423aebdd"
+    },
+    "openssh": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "51becf0c9b9d7556755bfac605896feebf0df7bc2136796572fbb0958910a3a7"
+    },
+    "openssh-clients": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-clients-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "7a0d62b25bb52331ec6715d0ea25443d87075a37609e851bb33641d783153700"
+    },
+    "openssh-common": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-common-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "9cc0b9d861baa75d69faa0b6ec410e31fd192a0731b0d767839d21f98711a431"
+    },
+    "openssh-fips": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-fips-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "d199398d3f70fdf9c9910d20bca928e1bf4ee1271354e8e70c2beba1b0323829"
+    },
+    "openssh-server": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-server-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "ff58e32da5ec5c8c7d7e6908265305e3089684bc636bbfbd6cd422905b277316"
+    },
+    "openssh-server-config-disallow-rootlogin": {
+      "url": "https://public-dl.suse.com/SUSE/Products/SLE-BCI/15-SP7/aarch64/product/aarch64/openssh-server-config-disallow-rootlogin-9.6p1-150600.6.52.2.aarch64.rpm",
+      "sha256": "b94045b7f04bed09ffab9cee045a343edee22fbad5966c08b58b2b6b8803e541"
+    }
+  },
+  "replayed": "2026-12-07"
+}

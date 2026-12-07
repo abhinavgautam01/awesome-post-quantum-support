@@ -1,0 +1,315 @@
+{
+  "checked": "2026-12-07",
+  "debian": "13.8",
+  "arch": "arm64",
+  "peer": "OpenSSL 3.5.10 1 Dec 2026",
+  "mixed_groups": "X25519MLKEM768:X25519",
+  "hybrid_only": "X25519MLKEM768",
+  "git_ref": "525c0cd302e27dd7d834284346ae37d1788d7293",
+  "stable_packages": {
+    "cargo": "1.85.1+dfsg1-1+deb13u1",
+    "curl": "8.14.1-2+deb13u7",
+    "git": "1:2.47.3-0+deb13u1",
+    "libcurl3t64-gnutls:arm64": "8.14.1-2+deb13u7",
+    "libcurl4t64:arm64": "8.14.1-2+deb13u7",
+    "libgit2-1.9:arm64": "1.9.0+ds-2+deb13u1",
+    "libgnutls30t64:arm64": "3.8.9-3+deb13u4",
+    "libmbedtls21:arm64": "3.6.6-0.1~deb13u1",
+    "libssl3t64:arm64": "3.5.10-1~deb13u1"
+  },
+  "cargo": {
+    "debian": {
+      "build": "cargo 1.85.1 (d73d2caf9 2024-12-31)\nrelease: 1.85.1\ncommit-hash: d73d2caf9e41a39daf2a8d6ce60ec80bf354d2a7\ncommit-date: 2024-12-31\nhost: aarch64-unknown-linux-gnu\nlibgit2: 1.9.0 (sys:0.20.0 system)\nlibcurl: 8.14.1 (sys:0.4.78+curl-8.11.0 system ssl:OpenSSL/3.5.10)\nos: Debian 13.0.0 [64-bit]",
+      "sha256": "0624cb9e2be5f68b134d6360d75dff62ef5e37a199d9a4da22e8fe041045dfac",
+      "registry": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/index/config.json",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          },
+          {
+            "path": "/index/tl/s-/tls-probe-dep",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          },
+          {
+            "path": "/tls-probe-dep-0.1.0.crate",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-built-in": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-cli": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      }
+    },
+    "rustup-matched": {
+      "build": "cargo 1.85.1 (d73d2caf9 2024-12-31)\nrelease: 1.85.1\ncommit-hash: d73d2caf9e41a39daf2a8d6ce60ec80bf354d2a7\ncommit-date: 2024-12-31\nhost: aarch64-unknown-linux-gnu\nlibgit2: 1.8.1 (sys:0.19.0 vendored)\nlibcurl: 8.9.0-DEV (sys:0.4.74+curl-8.9.0 vendored ssl:OpenSSL/1.1.1w)\nssl: OpenSSL 1.1.1w  11 Sep 2023\nos: Debian 13.0.0 [64-bit]",
+      "sha256": "cb14d9bd77eee101ba39aa16ae86058a17239c524345e39509260b066e8ef9e5",
+      "registry": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/index/config.json",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/index/tl/s-/tls-probe-dep",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/tls-probe-dep-0.1.0.crate",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-built-in": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-cli": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      }
+    },
+    "rustup-image": {
+      "build": "cargo 1.100.1 (3acc79c0c 2026-11-05)\nrelease: 1.100.1\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 13.0.0 (trixie) [64-bit]",
+      "sha256": "b2c2591d957231f94450b5cd9f8c5eee14c2810e2b4c661a62e03b2624f01e09",
+      "registry": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/index/config.json",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          },
+          {
+            "path": "/index/tl/s-/tls-probe-dep",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          },
+          {
+            "path": "/tls-probe-dep-0.1.0.crate",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-built-in": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "X25519MLKEM768"
+          }
+        ],
+        "tls_errors": []
+      },
+      "git-cli": {
+        "exit": 0,
+        "requests": [
+          {
+            "path": "/dep.git/info/refs",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          },
+          {
+            "path": "/dep.git/git-upload-pack",
+            "status": 200,
+            "tls": "TLSv1.3",
+            "group": "x25519"
+          }
+        ],
+        "tls_errors": []
+      }
+    }
+  },
+  "git_sha256": {
+    "/usr/bin/git": "a0e562e4bd3c4c79379e91d8c07a10104b2cefe8fac966dc6bd4874a57a807f3",
+    "/usr/lib/git-core/git-remote-https": "4ce8af294003904b841c87d331647f98c475c76f6c2e5fb6e21ac7bc8a969c1f"
+  },
+  "hybrid_peer_control": {
+    "exit": 0,
+    "requests": [
+      {
+        "path": "/dep.git/info/refs",
+        "status": 200,
+        "tls": "TLSv1.3",
+        "group": "X25519MLKEM768"
+      }
+    ],
+    "tls_errors": []
+  },
+  "stable_git": {
+    "mixed": {
+      "exit": 0,
+      "requests": [
+        {
+          "path": "/dep.git/info/refs",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        }
+      ],
+      "tls_errors": []
+    },
+    "hybrid_only": {
+      "exit": 128,
+      "requests": [],
+      "tls_errors": [
+        "NO_SUITABLE_KEY_SHARE"
+      ],
+      "client_error": "fatal: unable to access 'LOCAL_PEER/dep.git/': GnuTLS, handshake failed: Handshake failed"
+    },
+    "libcurl": {
+      "library": "/usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "owner": "libcurl3t64-gnutls:arm64: /usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "sha256": "41c467f8c7835cbc112dba00b1fb3966d6945e1f033ac96fbcb376ce8a78a640"
+    }
+  },
+  "apt_policy_before": "libcurl3t64-gnutls:\n  Installed: 8.14.1-2+deb13u7\n  Candidate: 8.14.1-2+deb13u7\n  Version table:\n     8.23.0-2~bpo13+1 100\n        100 https://deb.debian.org/debian trixie-backports/main arm64 Packages\n *** 8.14.1-2+deb13u7 500\n        500 http://deb.debian.org/debian trixie/main arm64 Packages\n        500 http://deb.debian.org/debian-security trixie-security/main arm64 Packages\n        100 /var/lib/dpkg/status",
+  "package_changes": {
+    "libcurl3t64-gnutls:arm64": [
+      "8.14.1-2+deb13u7",
+      "8.23.0-2~bpo13+1"
+    ],
+    "libcurl4-gnutls:arm64": [
+      null,
+      "8.23.0-2~bpo13+1"
+    ],
+    "libcurl4-openssl-dev:arm64": [
+      "8.14.1-2+deb13u7",
+      null
+    ],
+    "libnghttp3-9:arm64": [
+      "1.8.0-1",
+      "1.15.0-1~bpo13+1"
+    ],
+    "libnghttp3-dev:arm64": [
+      "1.8.0-1",
+      null
+    ],
+    "libngtcp2-16:arm64": [
+      "1.11.0-1+deb13u1",
+      "1.22.1-1~bpo13+1"
+    ],
+    "libngtcp2-crypto-gnutls8:arm64": [
+      "1.11.0-1+deb13u1",
+      "1.22.1-1~bpo13+1"
+    ]
+  },
+  "backports_git": {
+    "mixed": {
+      "exit": 0,
+      "requests": [
+        {
+          "path": "/dep.git/info/refs",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        }
+      ],
+      "tls_errors": []
+    },
+    "hybrid_only": {
+      "exit": 128,
+      "requests": [],
+      "tls_errors": [
+        "NO_SUITABLE_KEY_SHARE"
+      ],
+      "client_error": "fatal: unable to access 'LOCAL_PEER/dep.git/': GnuTLS, handshake failed: Handshake failed"
+    },
+    "libcurl": {
+      "library": "/usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "owner": "libcurl4-gnutls:arm64: /usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "sha256": "26b710a042b767cff8751af773a2286b012cf5e5d8e70287cc332cf24eb9faae"
+    }
+  }
+}
