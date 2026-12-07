@@ -1,0 +1,122 @@
+{
+  "checked": "2026-12-07",
+  "debian": "13.8",
+  "go": "go version go1.24.4 linux/arm64",
+  "git": "git version 2.47.3",
+  "git_https_sha256": "4ce8af294003904b841c87d331647f98c475c76f6c2e5fb6e21ac7bc8a969c1f",
+  "git_libcurl": {
+    "library": "/usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+    "owner": "libcurl3t64-gnutls:arm64: /usr/lib/aarch64-linux-gnu/libcurl-gnutls.so.4.8.0",
+    "sha256": "41c467f8c7835cbc112dba00b1fb3966d6945e1f033ac96fbcb376ce8a78a640"
+  },
+  "module": "fixture.test/dep.git",
+  "tag": "v0.1.0",
+  "commit": "bde4da2aab7e7ec64497f25c8c2dfafd6e9bd680",
+  "server": "OpenSSL 3.5.10 1 Dec 2026",
+  "groups": "X25519MLKEM768:X25519",
+  "runs": {
+    "proxy": {
+      "exit": 0,
+      "requests": [
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.info",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        },
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.mod",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        },
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.zip",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        }
+      ],
+      "tls_errors": [],
+      "GOPRIVATE": "",
+      "GONOPROXY": null,
+      "sum": "h1:bTBwj9mVrVY9VaVO1wRLMBF6JOujuPYI0qrivHSAiNU=",
+      "go_mod_sum": "h1:kXa//Y6oZKDpXLuO0CbY1G7NcLV/hjkLQoFijaBcXi8="
+    },
+    "direct": {
+      "exit": 0,
+      "requests": [
+        {
+          "path": "/dep.git/info/refs",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        },
+        {
+          "path": "/dep.git/info/refs",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        },
+        {
+          "path": "/dep.git/info/refs",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        },
+        {
+          "path": "/dep.git/git-upload-pack",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        },
+        {
+          "path": "/dep.git/git-upload-pack",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "x25519"
+        }
+      ],
+      "tls_errors": [],
+      "GOPRIVATE": "fixture.test/dep.git",
+      "GONOPROXY": null,
+      "sum": "h1:bTBwj9mVrVY9VaVO1wRLMBF6JOujuPYI0qrivHSAiNU=",
+      "go_mod_sum": "h1:kXa//Y6oZKDpXLuO0CbY1G7NcLV/hjkLQoFijaBcXi8="
+    },
+    "private-via-proxy": {
+      "exit": 0,
+      "requests": [
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.info",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        },
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.mod",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        },
+        {
+          "path": "/fixture.test/dep.git/@v/v0.1.0.zip",
+          "status": 200,
+          "tls": "TLSv1.3",
+          "group": "X25519MLKEM768"
+        }
+      ],
+      "tls_errors": [],
+      "GOPRIVATE": "fixture.test/dep.git",
+      "GONOPROXY": "none",
+      "sum": "h1:bTBwj9mVrVY9VaVO1wRLMBF6JOujuPYI0qrivHSAiNU=",
+      "go_mod_sum": "h1:kXa//Y6oZKDpXLuO0CbY1G7NcLV/hjkLQoFijaBcXi8="
+    }
+  },
+  "packages": {
+    "git": "1:2.47.3-0+deb13u1",
+    "golang-1.24-go": "1.24.4-1",
+    "golang-1.24-src": "1.24.4-1",
+    "libcurl3t64-gnutls:arm64": "8.14.1-2+deb13u7"
+  },
+  "GOSUMDB": "off"
+}

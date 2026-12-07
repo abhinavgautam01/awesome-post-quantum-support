@@ -52,11 +52,12 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(bodies[path])
 
 
-def server(directory):
+def server(directory, groups=GROUPS, certificate="ca.pem"):
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
-    context.set_groups(GROUPS)
-    context.load_cert_chain(directory / "ca.pem", directory / "key.pem")
+    if groups is not None:
+        context.set_groups(groups)
+    context.load_cert_chain(directory / certificate, directory / "key.pem")
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
     httpd.observations = []

@@ -89,9 +89,11 @@ class Peer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", 0), Handler)
         self.root = root
         self.url = f"https://localhost:{self.server_port}"
-        archive, index = fixture
-        self.bodies = {"/index/config.json": json.dumps({"dl": self.url + "/{crate}-{version}.crate"}).encode(),
-                       "/index/tl/s-/tls-probe-dep": index, f"/{CRATE}-0.1.0.crate": archive}
+        self.bodies = {}
+        if fixture is not None:
+            archive, index = fixture
+            self.bodies = {"/index/config.json": json.dumps({"dl": self.url + "/{crate}-{version}.crate"}).encode(),
+                           "/index/tl/s-/tls-probe-dep": index, f"/{CRATE}-0.1.0.crate": archive}
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.minimum_version = minimum
         self.context.set_groups(groups)
