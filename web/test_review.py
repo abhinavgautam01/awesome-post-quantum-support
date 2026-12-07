@@ -4,7 +4,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
-from contextlib import closing, redirect_stdout
+from contextlib import closing, redirect_stderr, redirect_stdout
 from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
@@ -39,6 +39,31 @@ class CatalogReviewTests(unittest.TestCase):
         rows = list(csv.DictReader(io.StringIO(output.getvalue())))
         self.assertEqual([(r["tag"], r["status"]) for r in rows],
                          [("v4-rc", "prerelease"), ("v2.1", "release")])
+
+    def test_publisher_state_reports_new_versions_once_and_survives_a_failed_lookup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "seen.json"
+            readme = Path(tmp) / "README.md"
+            readme.write_text(catalog(ROW.replace("https://example.org/", "https://github.com/golang/crypto")))
+            argv = ["review.py", "--readme", str(readme), "releases", "--publishers-only",
+                    "--publisher-state", str(state)]
+
+            def check(feed):
+                output = io.StringIO()
+                with patch("sys.argv", argv), patch("publisher_channels.subprocess.check_output",
+                                                   return_value=feed), redirect_stdout(output):
+                    main()
+                return list(csv.DictReader(io.StringIO(output.getvalue())))
+
+            self.assertEqual(check("v0.59.0")[0]["status"], "publisher baseline recorded")
+            row, = check("v0.60.0\nv0.59.0")
+            self.assertEqual((row["status"], row["tag"], row["published"]),
+                             ("newly observed publisher version", "v0.60.0", ""))
+            saved = state.read_bytes()
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                check("")
+            self.assertEqual(state.read_bytes(), saved)
+            self.assertEqual(check("v0.59.0\nv0.60.0")[0]["status"], "no new publisher versions")
 
     def test_alignment_preserves_provider_roles_and_observations_without_a_url(self):
         url = "https://github.com/Example/Library"

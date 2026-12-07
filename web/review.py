@@ -7,7 +7,7 @@ import sqlite3
 import subprocess
 import sys
 from collections import defaultdict
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -16,6 +16,7 @@ from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
 from build import REQUIRED_TABLES, ROOT, plain
+import publisher_channels
 
 
 def repository(url):
@@ -63,15 +64,21 @@ def align(rows, database, writer):
             writer.writerow([stream, record, subject, repo, role, match, " / ".join(labels), *evidence])
 
 
-def releases(rows, writer):
+def releases(rows, writer, state=None, publishers_only=False):
     writer.writerow(["repository", "oldest_row_check", "status", "tag", "published", "url"])
     success = True
     for repo, entries in sorted(rows.items()):
         checked = min(entry[2] for entry in entries)
         if not repo.startswith("https://github.com/"):
-            writer.writerow([repo, checked, "check upstream manually", "", "", repo])
+            if not publishers_only:
+                writer.writerow([repo, checked, "check upstream manually", "", "", repo])
             continue
         slug = repo.removeprefix("https://github.com/")
+        mapped = slug in publisher_channels.CHANNELS
+        if mapped and not publisher_channels.compare(slug, checked, writer, state):
+            success = False
+        if publishers_only:
+            continue
         # Include backports and prereleases. GitHub's latest release can omit both.
         result = subprocess.run(
             ["gh", "api", "--paginate", f"repos/{slug}/releases?per_page=100", "--jq",
@@ -89,7 +96,7 @@ def releases(rows, writer):
             writer.writerow([repo, checked, kind, item["tag_name"], item["published_at"], item["html_url"]])
         if published and not recent:
             writer.writerow([repo, checked, "no releases since check", "", "", repo])
-        if not published:
+        if not published and not mapped:
             tags = subprocess.run(
                 ["gh", "api", f"repos/{slug}/tags?per_page=1", "--jq", ".[0].name // empty"],
                 capture_output=True, text=True)
@@ -109,7 +116,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("align", help="match research repository URLs to catalog rows").add_argument(
         "database", type=Path, help="path to the research integration/map.sqlite")
-    commands.add_parser("releases", help="check GitHub release publications using gh")
+    release = commands.add_parser("releases", help="check GitHub releases and publisher indexes")
+    release.add_argument("--publisher-state", type=Path, help="create or update a local publisher version baseline")
+    release.add_argument("--publishers-only", action="store_true", help="skip GitHub and check mapped channels only")
     args = parser.parse_args()
     rows = catalog(args.readme.read_text(encoding="utf-8"))
     if not rows:
@@ -117,8 +126,11 @@ def main():
     writer = csv.writer(sys.stdout, lineterminator="\n")
     if args.command == "align":
         align(rows, args.database, writer)
-    elif not releases(rows, writer):
-        sys.exit(1)
+    else:
+        context = publisher_channels.publisher_state(args.publisher_state) if args.publisher_state else nullcontext()
+        with context as state:
+            if not releases(rows, writer, state, args.publishers_only):
+                sys.exit(1)
 
 
 if __name__ == "__main__":
