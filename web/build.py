@@ -3,6 +3,7 @@
 import re
 import shutil
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -24,6 +25,69 @@ SECURITY_TYPES = {
     "Independent code audit", "Protocol-design review", "Formal verification",
     "Algorithm validation (CAVP)", "Module validation (CMVP)", "Self-review",
 }
+RELEASE_VERSION = re.compile(
+    r"^(?:Since(?: stable)?\s+)?(?:(?:\.NET|Go|JDK)\s+)?v?"
+    r"(?P<number>[0-9]+(?:\.[0-9]+)*)(?:p(?P<patch>[0-9]+))?"
+    r"(?:-(?P<prerelease>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
+    r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?=$|[\s;,])"
+)
+
+
+@dataclass(frozen=True)
+class ReleaseRecord:
+    collection: str
+    section: str
+    languages: list[str]
+    ecosystem: str
+    release: str
+    release_text: str
+    evidence: str
+
+
+def release_order(text):
+    # Only the leading milestone represents the first supporting release.
+    match = RELEASE_VERSION.match(text.strip())
+    if not match:
+        return ()
+    numbers = [int(part) for part in match["number"].split(".")]
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()
+    prerelease = match["prerelease"]
+    identifiers = tuple(
+        (0, int(part)) if part.isdecimal() else (1, part)
+        for part in prerelease.split(".")
+    ) if prerelease else ()
+    return tuple(numbers), not prerelease, int(match["patch"] or 0), identifiers
+
+
+def render_record(label, record, grouped):
+    if grouped:
+        identity = (f'<span class="project-name sr">{escape(label)}</span> '
+                    f'<strong>{escape(record.collection)}</strong>')
+        collection_note = ""
+    else:
+        identity = f'<strong class="project-name">{escape(label)}</strong>'
+        collection_note = f'<p class="record-collection">{escape(record.collection)}</p>'
+    return (
+        f'<details class="record" data-section="{record.section}" data-languages="{escape("|".join(record.languages))}">'
+        f'<summary><span class="record-meta">{identity}'
+        f'<span class="ecosystem">{escape(record.ecosystem)}</span></span>'
+        f'<span class="release">{record.release}</span>'
+        '<span class="toggle" aria-hidden="true"></span></summary>'
+        f'<div class="evidence">{collection_note}{record.evidence}</div></details>'
+    )
+
+
+def render_project(label, records):
+    if len(records) == 1:
+        return render_record(label, records[0], grouped=False)
+    ordered = sorted(records, key=lambda record: release_order(record.release_text), reverse=True)
+    return (
+        f'<details class="project-group"><summary><strong class="project-name">{escape(label)}</strong>'
+        f'<span class="record-count">{len(records)} release records</span>'
+        '<span class="toggle" aria-hidden="true"></span></summary>'
+        f'{"".join(render_record(label, record, grouped=True) for record in ordered)}</details>'
+    )
 
 
 def plain(node):
@@ -128,16 +192,16 @@ def build_page(source):
         raise ValueError("README needs an introduction and 'Last catalog review: YYYY-MM-DD'.")
 
     categories = {}
-    projects = set()
+    projects = defaultdict(list)
     languages = set()
-    groups = []
+    collections = []
     reference = []
     scoped, security_types = security_register(sections.get("Security evidence", []), lines, render)
     type_options = "".join(f'<option>{escape(t)}</option>' for t in sorted(security_types))
     matches = Counter()
     for name, nodes in sections.items():
         key = slug(name)
-        records = []
+        record_count = 0
         prose = []
         for node in nodes:
             if node.type != "table":
@@ -157,8 +221,8 @@ def build_page(source):
                 cells = row.children
                 project, ecosystem, release = cells[:3]
                 label = plain(project)
-                projects.add(label)
-                language_list = [s.strip() for s in plain(ecosystem).partition("/")[0].split(",")]
+                ecosystem_name = plain(ecosystem)
+                language_list = [s.strip() for s in ecosystem_name.partition("/")[0].split(",")]
                 languages.update(language_list)
                 checked = date.fromisoformat(plain(cells[-1]))
                 sources = links(cells[-2])
@@ -179,26 +243,22 @@ def build_page(source):
                     index_label = not (value == "—" or value.startswith(("Not established", "See ")))
                     details.append(f'<div><dt data-index="{int(index_label)}">{escape(heading)}</dt>'
                                    f'<dd>{render(cell.children[0])}</dd></div>')
-                records.append(
-                    f'<details class="record" data-languages="{escape("|".join(language_list))}">'
-                    f'<summary><span class="identity"><strong>{escape(label)}</strong>'
-                    f'<span class="ecosystem">{escape(plain(ecosystem))}</span></span>'
-                    f'<span class="release">{render(release.children[0])}</span>'
-                    '<span class="toggle" aria-hidden="true"></span></summary>'
-                    f'<div class="evidence"><dl>{"".join(details)}</dl>'
+                evidence = (
+                    f'<dl>{"".join(details)}</dl>'
                     f'<div class="source-block"><h4>Primary sources</h4>{render(cells[-2].children[0])}</div>'
                     f'{security}'
                     f'<div class="record-foot"><span>Project: {render(project.children[0])}</span>'
-                    f'<span>Checked <time>{checked.isoformat()}</time></span></div></div></details>'
+                    f'<span>Checked <time>{checked.isoformat()}</time></span></div>'
                 )
-        if records:
-            categories[name] = len(records)
-            groups.append(f'<section class="group" id="{key}"><h3>{escape(name)}'
-                          f' <span class="count">{len(records)}</span></h3>'
-                          f'<div class="group-intro">{"".join(prose)}</div>'
-                          '<div class="column-head" aria-hidden="true"><span>Project / ecosystem</span>'
-                          '<span>First supporting release</span></div>'
-                          f'{"".join(records)}</section>')
+                projects[label].append(ReleaseRecord(
+                    collection=name, section=key, languages=language_list, ecosystem=ecosystem_name,
+                    release=render(release.children[0]), release_text=plain(release), evidence=evidence,
+                ))
+                record_count += 1
+        if record_count:
+            categories[name] = record_count
+            collections.append(f'<section class="collection-note" id="{key}"><h3>{escape(name)}</h3>'
+                               f'{"".join(prose)}</section>')
         else:
             if name == "Security evidence":
                 prose.insert(0, '<label class="select-box register-filter" hidden>Evidence type '
@@ -219,12 +279,14 @@ def build_page(source):
     buttons = "".join(f'<button type="button" data-section="{slug(name)}" aria-pressed="false">'
                       f'{escape(name)} <span>{count}</span></button>' for name, count in categories.items())
     options = "".join(f'<option>{escape(lang)}</option>' for lang in sorted(languages, key=str.casefold))
+    project_groups = [render_project(label, projects[label]) for label in sorted(projects, key=str.casefold)]
     return Template((WEB / "index.html").read_text("utf-8")).substitute(
         title=escape(title), repo=REPO, intro=description, notice=notice, total=total,
         projects=len(projects), sections=len(categories), date_iso=reviewed.isoformat(),
         date_label=f"{reviewed:%b} {reviewed.day}, {reviewed.year}", buttons=buttons,
         languages=options, security_options=type_options,
-        groups="\n".join(groups), reference="\n".join(reference))
+        collections="\n".join(collections), groups="\n".join(project_groups),
+        reference="\n".join(reference))
 
 
 if __name__ == "__main__":

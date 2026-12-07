@@ -44,7 +44,7 @@
       <div class="eyebrow on-light"><i></i> 01 / Directory</div>
       <div class="section-heading">
         <div><h2 id="catalog-title">Explore the catalog</h2>
-          <p>Open a record for algorithm coverage, caveats, and upstream sources.</p></div>
+          <p>Expand a project or release for algorithm coverage, caveats, and upstream sources.</p></div>
         <a class="text-link" href="#reading-the-tables">How to read a record <span aria-hidden="true">&darr;</span></a>
       </div>
       <div class="controls" id="filters" hidden>
@@ -63,8 +63,12 @@
           <span id="security-help">Only explicitly linked evidence matches this filter. <a href="#security-evidence">See scope and project history.</a></span></div>
       </div>
       <noscript><p>All records are listed below. Use your browser's Find command to search.</p></noscript>
+      $collections
       <div id="empty" hidden><strong>No matching records</strong><p>Try a broader search or clear your filters.</p></div>
-      $groups
+      <div id="project-list">
+        <div class="column-head" aria-hidden="true"><span>Project / ecosystem</span><span>First supporting release</span></div>
+        $groups
+      </div>
     </section>
     <section class="wrap notes" id="field-notes" aria-labelledby="notes-title">
       <div class="eyebrow on-light"><i></i> 02 / Reference</div>
