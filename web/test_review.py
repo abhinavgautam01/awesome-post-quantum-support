@@ -65,6 +65,30 @@ class CatalogReviewTests(unittest.TestCase):
             self.assertEqual(state.read_bytes(), saved)
             self.assertEqual(check("v0.59.0\nv0.60.0")[0]["status"], "no new publisher versions")
 
+    def test_non_github_archive_discovers_new_series_and_keeps_the_catalog_url(self):
+        repo = "https://gitlab.com/gnutls/gnutls"
+        archive = "https://www.gnupg.org/ftp/gcrypt/gnutls/"
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "seen.json"
+            state.write_text(json.dumps({archive: ["3.8.13"]}))
+            readme = Path(tmp) / "README.md"
+            readme.write_text(catalog(ROW.replace("https://example.org/", repo)))
+            argv = ["review.py", "--readme", str(readme), "releases", "--publisher-state", str(state)]
+            pages = {
+                archive: '<a href="v3.8">v3.8</a><a href="v3.9/">v3.9</a><a href="w32">w32</a>',
+                archive + "v3.8/": '<a href="gnutls-3.8.13.tar.xz">source</a>',
+                archive + "v3.9/": '<a href="gnutls-3.9.0.tar.xz">source</a>'
+                                    '<a href="gnutls-3.9.1.tar.xz.sig">signature</a>',
+            }
+            output = io.StringIO()
+            with patch("sys.argv", argv), redirect_stdout(output), \
+                    patch("publisher_channels.subprocess.check_output", side_effect=lambda cmd, **kw: pages[cmd[-1]]), \
+                    patch("review.subprocess.run") as gh:
+                main()
+            gh.assert_not_called()
+            row, = csv.DictReader(io.StringIO(output.getvalue()))
+            self.assertEqual((row["repository"], row["tag"], row["url"]), (repo, "3.9.0", archive))
+
     def test_alignment_preserves_provider_roles_and_observations_without_a_url(self):
         url = "https://github.com/Example/Library"
         with tempfile.TemporaryDirectory() as tmp:

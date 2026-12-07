@@ -69,16 +69,16 @@ def releases(rows, writer, state=None, publishers_only=False):
     success = True
     for repo, entries in sorted(rows.items()):
         checked = min(entry[2] for entry in entries)
-        if not repo.startswith("https://github.com/"):
-            if not publishers_only:
-                writer.writerow([repo, checked, "check upstream manually", "", "", repo])
-            continue
-        slug = repo.removeprefix("https://github.com/")
-        mapped = slug in publisher_channels.CHANNELS
-        if mapped and not publisher_channels.compare(slug, checked, writer, state):
+        mapped = repo in publisher_channels.CHANNELS
+        if mapped and not publisher_channels.compare(repo, checked, writer, state):
             success = False
         if publishers_only:
             continue
+        if not repo.startswith("https://github.com/"):
+            if not mapped:
+                writer.writerow([repo, checked, "check upstream manually", "", "", repo])
+            continue
+        slug = repo.removeprefix("https://github.com/")
         # Include backports and prereleases. GitHub's latest release can omit both.
         result = subprocess.run(
             ["gh", "api", "--paginate", f"repos/{slug}/releases?per_page=100", "--jq",

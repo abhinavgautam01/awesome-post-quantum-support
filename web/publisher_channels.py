@@ -33,29 +33,49 @@ def crate_versions(body):
 MAVEN = "https://repo.maven.apache.org/maven2/org/bouncycastle/"
 MOZILLA = "https://product-details.mozilla.org/1.0/"
 CRATES = "https://crates.io/api/v1/crates/"
+GNUTLS = "https://www.gnupg.org/ftp/gcrypt/gnutls/"
+
+
+def gnutls_versions(body):
+    versions = set()
+    source = archives(r"gnutls-([0-9]+(?:\.[0-9]+)+)\.tar\.(?:xz|bz2|gz)")
+    for series in sorted(set(archives(r"(v[0-9]+\.[0-9]+)/?")(body))):
+        versions.update(published_versions(GNUTLS + series + "/", source))
+    return versions
+
+
 CHANNELS = {
-    "bcgit/bc-csharp": [("https://api.nuget.org/v3-flatcontainer/bouncycastle.cryptography/index.json",
+    "https://android.googlesource.com/platform/frameworks/base": [
+        ("https://source.android.com/docs/setup/reference/build-numbers?hl=en",
+         lambda b: re.findall(r"<td>\s*(android-(?:security-)?[0-9.]+_r[0-9a-z.]+)\s*</td>", b))],
+    "https://firefox-source-docs.mozilla.org/security/nss": [
+        ("https://archive.mozilla.org/pub/security/nss/releases/",
+         archives(r"(NSS_[0-9]+(?:_[0-9]+)+_RTM)/"))],
+    "https://git.lysator.liu.se/nettle/nettle": [
+        ("https://ftp.gnu.org/gnu/nettle/", archives(r"nettle-([0-9]+(?:\.[0-9]+)+)\.tar\.gz"))],
+    "https://gitlab.com/gnutls/gnutls": [(GNUTLS, gnutls_versions)],
+    "https://github.com/bcgit/bc-csharp": [("https://api.nuget.org/v3-flatcontainer/bouncycastle.cryptography/index.json",
                          lambda b: json.loads(b)["versions"])],
-    "bcgit/bc-java": [(MAVEN + name + "/maven-metadata.xml", maven)
+    "https://github.com/bcgit/bc-java": [(MAVEN + name + "/maven-metadata.xml", maven)
                       for name in ("bcprov-jdk18on", "bctls-jdk18on")],
-    "chromium/chromium": [("https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux&num=100",
+    "https://github.com/chromium/chromium": [("https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux&num=100",
                            lambda b: [row["version"] for row in json.loads(b)])],
-    "mozilla/gecko-dev": [(MOZILLA + f"firefox_history_{kind}_releases.json", lambda b: json.loads(b).keys())
+    "https://github.com/mozilla/gecko-dev": [(MOZILLA + f"firefox_history_{kind}_releases.json", lambda b: json.loads(b).keys())
                           for kind in ("major", "stability")],
-    "golang/crypto": [("https://proxy.golang.org/golang.org/x/crypto/@v/list", str.splitlines)],
-    "golang/go": [("https://go.dev/dl/?mode=json&include=all", lambda b: [r["version"] for r in json.loads(b)])],
-    "gpg/libgcrypt": [("https://gnupg.org/ftp/gcrypt/libgcrypt/", archives(r"libgcrypt-([0-9][\w.-]*)\.tar\.bz2"))],
-    "mir-evgenii/liboqs-php": [("https://repo.packagist.org/p2/mir-evgenii/liboqs-php.json",
+    "https://github.com/golang/crypto": [("https://proxy.golang.org/golang.org/x/crypto/@v/list", str.splitlines)],
+    "https://github.com/golang/go": [("https://go.dev/dl/?mode=json&include=all", lambda b: [r["version"] for r in json.loads(b)])],
+    "https://github.com/gpg/libgcrypt": [("https://gnupg.org/ftp/gcrypt/libgcrypt/", archives(r"libgcrypt-([0-9][\w.-]*)\.tar\.bz2"))],
+    "https://github.com/mir-evgenii/liboqs-php": [("https://repo.packagist.org/p2/mir-evgenii/liboqs-php.json",
                                lambda b: [r["version"] for r in json.loads(b)["packages"]["mir-evgenii/liboqs-php"]])],
-    "openjdk/jdk": [("https://jdk.java.net/archive/", archives(r"openjdk-([0-9][\w.+-]*)_linux-x64_bin\.tar\.gz"))],
-    "openssh/openssh-portable": [("https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/",
+    "https://github.com/openjdk/jdk": [("https://jdk.java.net/archive/", archives(r"openjdk-([0-9][\w.+-]*)_linux-x64_bin\.tar\.gz"))],
+    "https://github.com/openssh/openssh-portable": [("https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/",
                                   archives(r"openssh-([0-9][\w.-]*)\.tar\.gz"))],
-    "pyca/cryptography": [("https://pypi.org/pypi/cryptography/json",
+    "https://github.com/pyca/cryptography": [("https://pypi.org/pypi/cryptography/json",
                            lambda b: [v for v, files in json.loads(b)["releases"].items() if files])],
-    "python/cpython": [("https://www.python.org/api/v2/downloads/release/?is_published=true", python_releases)],
-    "randombit/botan": [("https://botan.randombit.net/releases/", archives(r"Botan-([0-9][\w.-]*)\.(?:tar\.xz|tgz)"))],
-    "rustcrypto/kems": [(CRATES + "ml-kem", crate_versions)],
-    "rustcrypto/signatures": [(CRATES + name, crate_versions) for name in ("ml-dsa", "slh-dsa")],
+    "https://github.com/python/cpython": [("https://www.python.org/api/v2/downloads/release/?is_published=true", python_releases)],
+    "https://github.com/randombit/botan": [("https://botan.randombit.net/releases/", archives(r"Botan-([0-9][\w.-]*)\.(?:tar\.xz|tgz)"))],
+    "https://github.com/rustcrypto/kems": [(CRATES + "ml-kem", crate_versions)],
+    "https://github.com/rustcrypto/signatures": [(CRATES + name, crate_versions) for name in ("ml-dsa", "slh-dsa")],
 }
 
 
@@ -90,10 +110,10 @@ def publisher_state(path):
         os.replace(tmp.name, path)
 
 
-def compare(slug, checked, writer, state):
+def compare(repo, checked, writer, state):
     success = True
-    for url, parse in CHANNELS[slug]:
-        prefix = ["https://github.com/" + slug, checked]
+    for url, parse in CHANNELS[repo]:
+        prefix = [repo, checked]
         if state is None:
             writer.writerow(prefix + ["publisher index (supply --publisher-state to compare)", "", "", url])
             continue
