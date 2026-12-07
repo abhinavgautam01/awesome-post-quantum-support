@@ -2,7 +2,7 @@
 
 import re
 import shutil
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -19,6 +19,11 @@ RECORD_COLUMNS = ("Project", "Language / ecosystem", "First supporting release")
 REQUIRED_TABLES = {
     "Libraries and runtimes", "Protocol integrations", "Verification tools", "Additional algorithms"
 }
+SECURITY_COLUMNS = ("Component", "Evidence type", "Version and scope", "Reviewer or issuer", "Date", "Source")
+SECURITY_TYPES = {
+    "Independent code audit", "Protocol-design review", "Formal verification",
+    "Algorithm validation (CAVP)", "Module validation (CMVP)", "Self-review",
+}
 
 
 def plain(node):
@@ -31,6 +36,54 @@ def plain(node):
 
 def slug(text):
     return re.sub(r"[^\w-]+", "-", text.casefold()).strip("-")
+
+
+def links(node):
+    return list(dict.fromkeys(n.attrGet("href") for n in node.walk() if n.type == "link"))
+
+
+def check_row(row, lines, width):
+    # CommonMark silently pads/truncates ragged rows. Do not publish lost evidence.
+    line = row.map[0]
+    fields = re.split(r"(?<!\\)\|", lines[line].strip().strip("|"))
+    if len(fields) != width or not all(f.strip() for f in fields):
+        raise ValueError(f"README.md:{line + 1}: expected {width} nonempty cells")
+
+
+def security_register(nodes, lines, render):
+    """Only explicit (component, release-row source) pairs can annotate a record."""
+    scoped = defaultdict(list)
+    types = set()
+    heading = ""
+    for node in nodes:
+        if node.type == "heading" and node.tag == "h3":
+            heading = plain(node)
+        if node.type != "table":
+            continue
+        head, *rest = node.children
+        if (heading not in ("Feature-specific evidence", "Project history") or not rest
+                or tuple(plain(cell) for cell in head.children[0].children) != SECURITY_COLUMNS):
+            raise ValueError("Security evidence: unexpected table heading or columns")
+        for row in rest[0].children:
+            check_row(row, lines, len(SECURITY_COLUMNS))
+            component, kind, scope, issuer, when, source = row.children
+            kind = plain(kind)
+            where = f"README.md:{row.map[0] + 1}"
+            if kind not in SECURITY_TYPES or not any(url.startswith(("https://", "http://"))
+                                                    for url in links(source)):
+                raise ValueError(f"{where}: security evidence needs a known type and a public source link")
+            types.add(kind)
+            row.nester_tokens.opening.attrSet("data-security-type", kind)
+            if heading == "Feature-specific evidence":
+                targets = links(component)
+                if len(targets) != 1:
+                    raise ValueError(f"{where}: link the component to one release-row source")
+                key = (plain(component), targets[0])
+                scoped[key].append(
+                    f'<li data-security-type="{escape(kind)}"><strong>{escape(kind)}</strong>'
+                    f' &middot; {render(issuer.children[0])} &middot; {render(when.children[0])}'
+                    f'<p>{render(scope.children[0])}</p>{render(source.children[0])}</li>')
+    return scoped, types
 
 
 def build_page(source):
@@ -79,6 +132,9 @@ def build_page(source):
     languages = set()
     groups = []
     reference = []
+    scoped, security_types = security_register(sections.get("Security evidence", []), lines, render)
+    type_options = "".join(f'<option>{escape(t)}</option>' for t in sorted(security_types))
+    matches = Counter()
     for name, nodes in sections.items():
         key = slug(name)
         records = []
@@ -96,11 +152,8 @@ def build_page(source):
                     or len(headers) < 6 or len(set(headers)) != len(headers) or not rest):
                 raise ValueError(f"{name}: invalid or empty project table")
             for row in rest[0].children:
-                # CommonMark silently pads/truncates ragged rows. Do not publish lost evidence.
                 line = row.map[0]
-                fields = re.split(r"(?<!\\)\|", lines[line].strip().strip("|"))
-                if len(fields) != len(headers) or not all(f.strip() for f in fields):
-                    raise ValueError(f"README.md:{line + 1}: expected {len(headers)} nonempty cells")
+                check_row(row, lines, len(headers))
                 cells = row.children
                 project, ecosystem, release = cells[:3]
                 label = plain(project)
@@ -108,8 +161,17 @@ def build_page(source):
                 language_list = [s.strip() for s in plain(ecosystem).partition("/")[0].split(",")]
                 languages.update(language_list)
                 checked = date.fromisoformat(plain(cells[-1]))
-                if not any(n.type == "link" for n in cells[-2].walk()):
+                sources = links(cells[-2])
+                if not sources:
                     raise ValueError(f"README.md:{line + 1}: missing upstream source link")
+                entries = []
+                for url in sources:
+                    target = (label, url)
+                    if target in scoped:
+                        matches[target] += 1
+                        entries.extend(scoped[target])
+                security = (f'<section class="source-block security"><h4>Security evidence</h4>'
+                            f'<ul>{"".join(entries)}</ul></section>') if entries else ""
                 details = []
                 for heading, cell in zip(headers[3:-2], cells[3:-2]):
                     value = plain(cell)
@@ -125,6 +187,7 @@ def build_page(source):
                     '<span class="toggle" aria-hidden="true"></span></summary>'
                     f'<div class="evidence"><dl>{"".join(details)}</dl>'
                     f'<div class="source-block"><h4>Primary sources</h4>{render(cells[-2].children[0])}</div>'
+                    f'{security}'
                     f'<div class="record-foot"><span>Project: {render(project.children[0])}</span>'
                     f'<span>Checked <time>{checked.isoformat()}</time></span></div></div></details>'
                 )
@@ -137,10 +200,18 @@ def build_page(source):
                           '<span>First supporting release</span></div>'
                           f'{"".join(records)}</section>')
         else:
+            if name == "Security evidence":
+                prose.insert(0, '<label class="select-box register-filter" hidden>Evidence type '
+                             '<select id="register-type"><option value="">All evidence</option>'
+                             f'{type_options}</select></label>')
             reference.append(f'<details class="guide" id="{key}"><summary>{escape(name)}'
                              '<span class="toggle" aria-hidden="true"></span></summary>'
                              f'<div class="prose">{"".join(prose)}</div></details>')
 
+    for target in scoped:
+        if matches[target] != 1:
+            raise ValueError(f"Security evidence for {target[0]}: {target[1]} matches "
+                             f"{matches[target]} release records; expected exactly one")
     missing = REQUIRED_TABLES - categories.keys()
     if missing:
         raise ValueError("Missing project table(s): " + ", ".join(sorted(missing)))
@@ -152,7 +223,8 @@ def build_page(source):
         title=escape(title), repo=REPO, intro=description, notice=notice, total=total,
         projects=len(projects), sections=len(categories), date_iso=reviewed.isoformat(),
         date_label=f"{reviewed:%b} {reviewed.day}, {reviewed.year}", buttons=buttons,
-        languages=options, groups="\n".join(groups), reference="\n".join(reference))
+        languages=options, security_options=type_options,
+        groups="\n".join(groups), reference="\n".join(reference))
 
 
 if __name__ == "__main__":

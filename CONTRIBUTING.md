@@ -58,6 +58,36 @@ links, and explain the evidence and any remaining uncertainty in the PR.
 For an issue, include the same fields: project, language/ecosystem, version,
 algorithms, scope, primary sources, limitations, and date checked.
 
+## Contributing security evidence
+
+The [security evidence register](README.md#security-evidence) is optional.
+It describes public artifacts, not which projects to trust. Use one row per
+report, proof, or certificate. Give the reviewed version, commit or protocol
+change; what it covers and excludes; the reviewer or issuer; and the date of
+the evidence (or `Checked YYYY-MM-DD` for an undated source). Link the actual
+report or policy when public; label a project announcement as such if that
+is all that is public. Do not equate funding, adoption, or passing tests with
+an independent audit.
+
+Use one of: `Independent code audit`, `Protocol-design review`, `Formal
+verification`, `Algorithm validation (CAVP)`, `Module validation (CMVP)`,
+or `Self-review`. Label the author's own review as such; for a validation,
+identify the module or algorithm certificate, not just the library brand.
+
+- **Feature-specific evidence:** Copy the project label and **one primary-source
+  URL unique to its intended release row for that project**. Use these as the
+  component link in the evidence table. Pages uses this pair to attach the
+  evidence only to that record; a missing or ambiguous match fails the build.
+  The source in the **last** column is the assessment, not the row selector.
+- **Project history:** Use the project's own link in the first column. Use this
+  table if the work predates the feature or doesn't establish coverage of it.
+  Historical entries appear only in the register. A wrapper, sibling crate,
+  protocol integration or newer version does not inherit a backend's review.
+
+```markdown
+| [Project](URL_FROM_RELEASE_ROW) | Protocol-design review | Version and exact protocol change; exclusions. | Named reviewer | YYYY-MM-DD | [Report or project announcement](PUBLIC_SOURCE_URL) |
+```
+
 ## Local preview
 
 GitHub Pages builds its searchable catalog directly from the root README when

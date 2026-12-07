@@ -16,6 +16,7 @@ integrations and released support from prototypes.
 [Verification tools](#verification-tools) |
 [Additional algorithms](#additional-algorithms) |
 [Distribution packaging and defaults](#distribution-packaging-and-defaults) |
+[Security evidence](#security-evidence) |
 [Ecosystem notes](#ecosystem-notes) |
 [Coverage gaps](#coverage-gaps) |
 [Contribution guide](CONTRIBUTING.md)
@@ -248,6 +249,39 @@ On the same Docker Desktop release, a cold `docker pull` by digest negotiated `X
 - Canonical recorded `X25519MLKEM768` with the packaged curl and OpenSSL on Ubuntu 25.10. Ubuntu 26.04 LTS also enables hybrid SSH key exchange. These are separate client configurations. [curl handshake](https://discourse.ubuntu.com/t/post-quantum-support-in-the-upcoming-26-04-lts/76840), [26.04 LTS security changes](https://ubuntu.com/blog/ubuntu-26-04-lts-security-updates)
 
 On 7 December 2026, the live Debian Bookworm 12.15 and Trixie 13.8 `InRelease` files matched their 23 November snapshots byte for byte. Each carried two RSA-4096 archive signatures and one Ed25519 release signature. Each suite’s packaged APT accepted the original with its Debian archive keyring and rejected a copy with only the signed version field changed. These signatures authenticate the main archive’s release metadata. [Metadata hashes, signer fingerprints and APT results](evidence/debian-archive.json), [Debian archive authentication](https://manpages.debian.org/trixie/apt/apt-secure.8.en.html)
+
+## Security evidence
+
+These are public records of work on **specific versions, components, or protocol designs**, not project ratings or deployment recommendations. A proof establishes stated properties under assumptions; an algorithm validation tests an implementation for conformance; a module validation covers a specified module and operating environment. None is interchangeable with an independent code audit.
+
+**No evidence listed means this catalog has not documented a matching public source. It does not mean the project is unaudited or unsafe.** Evidence is optional and is never inherited by wrappers, other backends, or later releases.
+
+### Feature-specific evidence
+
+The component link identifies the corresponding catalog record. The last column links to the evidence itself. Dates identify the report, announcement, or versioned publication unless marked “checked.”
+
+| Component | Evidence type | Version and scope | Reviewer or issuer | Date | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Go standard library](https://pkg.go.dev/crypto/mlkem@go1.24.0) | Independent code audit | Go revision `a76cc5a`: the cryptography review included ML-KEM. It did not cover TLS, X.509, or the later ML-DSA implementation. | Trail of Bits | 2025-03-27 | [Public report](https://github.com/trailofbits/publications/blob/d47e8fafa7e3323e5620d228f2f3f3bf58ed5978/reviews/2025-03-google-gocryptographiclibraries-securityreview.pdf), [Go's scope summary](https://go.dev/blog/tob-crypto-audit) |
+| [Go standard library](https://pkg.go.dev/crypto/mlkem@go1.24.0) | Module validation (CMVP) | Go Cryptographic Module v1.0.0, certificate #5247. Applies only to the module and environments in its security policy; not all Go binaries, TLS, or ML-DSA. | NIST/CCCS CMVP | Checked 2026-12-07 | [Certificate and security policy](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5247), [Go module history](https://go.dev/doc/security/fips140) |
+| [libcrux `libcrux-ml-dsa`](https://docs.rs/crate/libcrux-ml-dsa/0.0.4) | Formal verification | Crate 0.0.12 documents proofs for portable and AVX2 field arithmetic, polynomial arithmetic and serialization. Not a proof of the entire signer. | libcrux project | 2026-11-19 | [Versioned verification scope](https://github.com/celabshq/libcrux/blob/24330863b3d1d4179e4bcea8cef6bf6fa313057e/libcrux-ml-dsa/README.md#verification) |
+| [libcrux `libcrux-ml-kem`](https://docs.rs/crate/libcrux-ml-kem/0.0.2/source/src/variant.rs) | Formal verification | Crate 0.0.12 documents proofs for portable and AVX2 arithmetic, serialization and generic high-level ML-KEM code. Do not extrapolate to other backends. | libcrux project | 2026-11-19 | [Versioned verification scope](https://github.com/celabshq/libcrux/blob/24330863b3d1d4179e4bcea8cef6bf6fa313057e/libcrux-ml-kem/README.md#verification) |
+| [mldsa-native](https://github.com/pq-code-package/mldsa-native/releases/tag/v2.0.0) | Formal verification | 2.0.0: memory/type safety of the C code; functional correctness and memory safety of AArch64 and x86-64 assembly. Not an audit of applications calling the signer. | mldsa-native project | 2026-08-07 | [2.0.0 proof summary](https://github.com/pq-code-package/mldsa-native/releases/tag/v2.0.0) |
+| [mlkem-native](https://github.com/pq-code-package/mlkem-native/releases/tag/v1.0.0) | Formal verification | 1.0.0: memory/type safety of the C code and functional correctness of AArch64 assembly. The release describes constant-time testing separately. | mlkem-native project | 2025-06-04 | [1.0.0 proof summary](https://github.com/pq-code-package/mlkem-native/releases/tag/v1.0.0) |
+| [`noble-post-quantum`](https://github.com/paulmillr/noble-post-quantum/releases/tag/0.2.0) | Self-review | Maintainers report reviewing the library at 0.6.1 and explicitly distinguish this from an independent audit. | noble maintainers | 2026-04 | [Maintainer disclosure](https://github.com/paulmillr/noble-post-quantum/blob/0.7.0/README.md#security) |
+| [Tailscale](https://tailscale.com/changelog#2026-12-02) | Protocol-design review | v1.106 device-to-device hybrid handshake (X25519 + ephemeral ML-KEM-768). Tailscale names a reviewer of the protocol change, not a code auditor of the client or control plane. | Deirdre Connolly | 2026-12-03 | [Project announcement](https://tailscale.com/blog/pqc-key-exchange) |
+| [wolfSSL](https://github.com/wolfSSL/wolfssl/releases/tag/v5.9.0-stable) | Algorithm validation (CAVP) | wolfCrypt Post Quantum v7.0.0, certificate A8437: includes ML-KEM, ML-DSA and SLH-DSA. This is algorithm conformance for that implementation, not validation of the TLS stack or every wolfSSL build. | NIST CAVP | 2026-06-03 | [Certificate A8437](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?validation=41047), [issuer scope as reported by wolfSSL](https://www.wolfssl.com/wolfcrypt-is-quantum-safe-and-has-a-fips-140-3-cavp-cert/) |
+
+### Project history
+
+These reviews are relevant to the projects' histories, **not** to the later PQ features in their release rows.
+
+| Component | Evidence type | Version and scope | Reviewer or issuer | Date | Source |
+| --- | --- | --- | --- | --- | --- |
+| [liboqs](https://github.com/open-quantum-safe/liboqs) | Independent code audit | July–August 2024 review of CI/CD, liboqs wrapper code, utility functions and testing. Reviewing each third-party algorithm implementation was explicitly not a goal. | Trail of Bits | 2025-04-03 | [Public report](https://github.com/trailofbits/publications/blob/master/reviews/2025-04-quantum-open-safe-liboqs-securityreview.pdf) |
+| [libsodium](https://github.com/jedisct1/libsodium) | Independent code audit | 1.0.12 and 1.0.13. Predates ML-KEM and X-Wing in 1.0.22. | Matthew Green / Cryptography Engineering | 2017-08-16 | [Public assessment](https://www.privateinternetaccess.com/blog/libsodium-v1-0-12-and-v1-0-13-security-assessment/) |
+| [OpenSSL](https://github.com/openssl/openssl) | Independent code audit | OpenSSL 3 provider architecture and selected primitives. Predates the final ML-KEM, ML-DSA and SLH-DSA features in 3.5. | Trail of Bits | 2024-04-18 | [Public report](https://github.com/trailofbits/publications/blob/master/reviews/2023-09-openssl-securityreview.pdf) |
+| [rustls](https://github.com/rustls/rustls) | Independent code audit | 2020 TLS implementation and protocol handling. This report does not cover the later ML-KEM groups in the aws-lc-rs provider. | Cure53 | 2020-06-15 | [Public report](https://github.com/rustls/rustls/blob/main/audit/TLS-01-report.pdf) |
 
 ## Ecosystem notes
 
