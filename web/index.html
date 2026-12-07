@@ -54,11 +54,13 @@
             <span class="sr">Search records</span><input id="search" type="search" placeholder="Search projects, algorithms, ecosystems&hellip;" autocomplete="off"><kbd aria-hidden="true">/</kbd>
           </label>
           <label class="select-box"><span>Language</span><select id="language"><option value="">All languages</option>$languages</select></label>
+          <label class="select-box"><span>Security evidence</span><select id="security-type" aria-describedby="security-help"><option value="">All records</option>$security_options</select></label>
         </div>
         <div class="tabs" aria-label="Filter by collection" role="group">
           <button type="button" data-section="" aria-pressed="true">All records <span>$total</span></button>$buttons
         </div>
-        <div class="results"><output id="status" aria-live="polite"></output><button id="reset" type="button" hidden>Clear filters &times;</button></div>
+        <div class="results"><output id="status" aria-live="polite"></output><button id="reset" type="button" hidden>Clear filters &times;</button>
+          <span id="security-help">Only explicitly linked evidence matches this filter. <a href="#security-evidence">See scope and project history.</a></span></div>
       </div>
       <noscript><p>All records are listed below. Use your browser's Find command to search.</p></noscript>
       <div id="empty" hidden><strong>No matching records</strong><p>Try a broader search or clear your filters.</p></div>
