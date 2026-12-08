@@ -227,12 +227,14 @@ application built on the named library.
 
 ## Verification tools
 
-These tools report observed configuration or interoperability; a successful
-hybrid key-exchange test does not establish PQ authentication.
+These tools inspect encoded artifacts or report configuration and interoperability.
+Encoding linting is not signature verification; a successful hybrid key-exchange
+test does not establish PQ authentication.
 
 | Project | Language / ecosystem | First supporting release | What it checks | Scope and caveats | Primary sources | Checked |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Internet.nl](https://github.com/internetstandards/Internet.nl) | Python / web service | Since **1.12.0** | Three hybrid ML-KEM TLS groups for web and mail. | Informational tests; they do not affect scoring. | [1.12.0 release announcement](https://en.internet.nl/article/release-1.12/) | 2026-12-05 |
+| [pkilint](https://github.com/digicert/pkilint) | Python / PKI linting | **0.12.6** | ML-DSA-44/65/87, ML-KEM-512/768/1024 and SLH-DSA SHA2/SHAKE key/OID encodings and selected key-usage rules. | ASN.1 and policy linting, not PQ signature verification. Fixtures reject ML-DSA NULL parameters and ML-KEM digitalSignature usage; SLH-DSA fixture covers SHA2-128s. | [Release](https://github.com/digicert/pkilint/releases/tag/v0.12.6), [OID mappings](https://github.com/digicert/pkilint/blob/v0.12.6/pkilint/nist/asn1/csor.py#L4-L32), [key wiring](https://github.com/digicert/pkilint/blob/v0.12.6/pkilint/pkix/key.py#L15-L48), [ML-DSA fixture](https://github.com/digicert/pkilint/blob/v0.12.6/tests/integration_certificate/pkix/mldsa_null_param.crttest#L88-L90), [ML-KEM fixture](https://github.com/digicert/pkilint/blob/v0.12.6/tests/integration_certificate/pkix/mlkem_bad_ku.crttest#L75-L78), [SLH-DSA fixture](https://github.com/digicert/pkilint/blob/v0.12.6/tests/integration_certificate/pkix/slhdsa_root_clean.crttest) | 2026-12-07 |
 
 ## Additional algorithms
 
