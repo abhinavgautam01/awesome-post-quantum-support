@@ -231,7 +231,8 @@ How to check:
 ```
 
 Only **Skip permanently** and a failed license check write a `skipped` entry.
-A license failure uses the key `<normalized-repo-url>#*`, which matches every
-feature of that repository. Remove the entry if the project is later
-relicensed under a qualifying license. A new milestone for the same
-repository has a different key and can still be proposed.
+A failure limited to a feature, component or release uses that candidate's key.
+Use `<normalized-repo-url>#*` only for repository-wide license exclusions.
+Remove a license-based skip if the affected code is later relicensed under a
+qualifying license. A new milestone for the same repository has a different
+key and can still be proposed unless a repository-wide skip applies.
