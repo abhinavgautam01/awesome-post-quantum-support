@@ -70,10 +70,12 @@ Build a key for each lead: `<normalized-repo-url>#<feature-slug>` (for example
 - `seen.json.skipped` contains its key or `<normalized-repo-url>#*`, or
 - the catalog already records the same project and feature/milestone, or
 - it is a fork, mirror, demo-only snippet or homework repository, or it is
-  abandoned (no commits in a year) and has no release, or
-- it fails the quick [license check](#license-check). A missing or
-  unrecognized license in the GitHub metadata is not a failure yet; resolve it
-  during research.
+  abandoned (no commits in a year) and has no release.
+
+Use the quick [license check](#license-check) only to flag leads for research;
+missing, unrecognized or non-qualifying repository metadata is not sufficient
+to drop a lead. Confirm the component's license at the relevant tag or commit
+before rejecting it.
 
 Rank the remaining leads by likely value: released over unreleased, widely used
 over obscure, standard algorithms over drafts. When value is similar, rank gap
