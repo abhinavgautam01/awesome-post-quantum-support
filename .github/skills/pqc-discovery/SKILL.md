@@ -189,8 +189,9 @@ released under an open-source license:
   identified by its SPDX ID, such as Apache-2.0, MIT, BSD-2-Clause,
   BSD-3-Clause, ISC, MPL-2.0, LGPL, GPL or AGPL. A dual or multi-licensed
   project qualifies when at least one option is OSI-approved.
-- **Does not qualify**: no license at all (including "all rights reserved" or a
-  public repository with no license file). Also excluded are source-available
+- **Does not qualify**: no license grant at all (including "all rights reserved").
+  A missing license file alone is inconclusive; check per-file license headers
+  and other applicable license grants. Also excluded are source-available
   or restricted licenses such as BUSL-1.1, SSPL-1.0, the Elastic License,
   PolyForm, Commons Clause, non-commercial and research-only terms. A feature
   available only in a proprietary edition, enterprise add-on or binary blob is
