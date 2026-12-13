@@ -207,6 +207,8 @@ How to check:
    or a 404 means the license must be read manually.
 2. During research, read the LICENSE/COPYING files and any per-directory or
    per-file license headers **at the tag of the first supporting release**.
+   For an unreleased Gap-only candidate, inspect the pinned PR or prototype
+   commit instead and record that revision; do not imply a release exists.
    Licenses change over time, and a later relicense does not apply to an
    earlier release. Check the package registry metadata as well, and note any
    mismatch.
