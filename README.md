@@ -4,7 +4,7 @@ A community-maintained, source-linked catalog of **post-quantum cryptography
 in open-source software**: which projects and versions implement which
 algorithms, and where those implementations can actually be used.
 
-**Last catalog review: 2026-12-09.** This is an evidence-backed starting point,
+**Last catalog review: 2026-12-14.** This is an evidence-backed starting point,
 not an exhaustive survey. Rows distinguish primitive APIs from protocol
 integrations and released support from prototypes.
 
@@ -19,7 +19,9 @@ integrations and released support from prototypes.
 [Coverage gaps](#coverage-gaps) |
 [Contribution guide](CONTRIBUTING.md)
 
-**[Browse the searchable catalog on GitHub Pages](https://alpha-omega-security.github.io/pq-atlas/)** — filter by collection or language, then open a record for its evidence.
+**[Browse the searchable catalog](https://alpha-omega-security.github.io/pq-atlas/)** — filter by collection or language, then open a record for its evidence.
+
+**[Download the data as JSON](https://alpha-omega-security.github.io/pq-atlas/catalog.json)** - access the data programatically.
 
 ## Reading the tables
 
