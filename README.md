@@ -21,7 +21,7 @@ integrations and released support from prototypes.
 
 **[Browse the searchable catalog](https://alpha-omega-security.github.io/pq-atlas/)** — filter by collection or language, then open a record for its evidence.
 
-**[Download the data as JSON](https://alpha-omega-security.github.io/pq-atlas/catalog.json)** - access the data programatically.
+**[Download the data as JSON](https://alpha-omega-security.github.io/pq-atlas/catalog.json)** - access the data programmatically.
 
 ## Reading the tables
 
