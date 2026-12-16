@@ -1,5 +1,11 @@
 {
   "version": 1,
   "last_run": null,
-  "skipped": []
+  "skipped": [
+    {
+      "key": "https://github.com/cloudflare/gokeyless#*",
+      "date": "2026-12-14",
+      "reason": "Not open source: Cloudflare Services Agreement"
+    }
+  ]
 }
